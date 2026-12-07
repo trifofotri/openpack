@@ -1,6 +1,6 @@
-<img align="left" style="width:150px" src="res/op-icon.png" width="150px">
+<img align="left" style="width:150px" src="res/op-icon-better.png" width="150px">
 
-***Openpack***
+***openpack***
 
 Yet another Roblox macroing utility.
 
