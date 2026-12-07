@@ -1,0 +1,78 @@
+#include <input/common.h>
+
+#include <spdlog/spdlog.h>
+#include <libinput.h>
+#include <libudev.h>
+#include <linux/input-event-codes.h>
+#include <unistd.h>
+#include <fcntl.h>
+#include <cerrno>
+
+// https://wayland.freedesktop.org/libinput/doc/latest/api/
+static int open_restricted(const char *path, int flags, void *user_data) {
+    int fd = open(path, flags);
+    return fd < 0 ? -errno : fd;
+}
+ 
+static void close_restricted(int fd, void *user_data) {
+    close(fd);
+}
+ 
+static const libinput_interface kInterface = {
+    .open_restricted = open_restricted,
+    .close_restricted = close_restricted,
+};
+
+static udev *udevCtx = nullptr;
+static libinput *li = nullptr;
+
+int InputCommon::Initialize() {
+    udevCtx = udev_new();
+    if (!udevCtx) return -1;
+
+    li = libinput_udev_create_context(&kInterface, nullptr, udevCtx);
+    if (!li) return -2;
+
+    if (libinput_udev_assign_seat(li, "seat0") != 0) {
+        spdlog::error("Linux input backend: Failed to assign seat0");
+        return -3;
+    }
+    return 0;
+}
+
+int InputCommon::PollKeyEvents() {
+    if (libinput_dispatch(li) < 0) {
+        spdlog::error("libinput_dispatch failed!");
+        return -1;
+    }
+
+    while (libinput_event *ev = libinput_get_event(li)) {
+        switch (libinput_event_get_type(ev)) {
+            case LIBINPUT_EVENT_DEVICE_ADDED: {
+                auto *dev = libinput_event_get_device(ev);
+                spdlog::info("Linux input backend: Device added: {}", libinput_device_get_name(dev));
+                break;
+            }
+            case LIBINPUT_EVENT_DEVICE_REMOVED: {
+                auto *dev = libinput_event_get_device(ev);
+                spdlog::info("Linux input backend: Device removed: {}", libinput_device_get_name(dev));
+                break;
+            }
+            case LIBINPUT_EVENT_KEYBOARD_KEY: {
+                libinput_event_keyboard* kb = libinput_event_get_keyboard_event(ev);
+                CurrentEvent.key = libinput_event_keyboard_get_key(kb);
+                bool pressed = libinput_event_keyboard_get_key_state(kb) == LIBINPUT_KEY_STATE_PRESSED;
+                CurrentEvent.etype = pressed ? KeyEventType::KEY_EVENT_PRESSED : KeyEventType::KEY_EVENT_RELEASED;
+                CurrentEvent.etime =  libinput_event_keyboard_get_time_usec(kb);
+#ifdef COILPACK_DEBUG
+                spdlog::info("key {} {}", CurrentEvent.key, pressed ? "down" : "up");
+#endif
+                break;
+            }
+            default:
+                break;
+            }
+        libinput_event_destroy(ev);
+    }
+    return 0;
+}

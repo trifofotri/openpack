@@ -1,0 +1,40 @@
+#pragma once
+
+#include <string>
+#include <atomic>
+#include <thread>
+#include <unordered_map>
+#include <vector>
+
+namespace InputCommon {
+    enum KeyEventType {
+        KEY_EVENT_UNKNOWN,
+        KEY_EVENT_PRESSED,
+        KEY_EVENT_RELEASED
+    };
+    
+    struct KeyEventObject {
+        unsigned int key;
+        enum KeyEventType etype;
+        unsigned long long etime; // in microseconds
+    };
+
+    extern struct KeyEventObject CurrentEvent;
+    extern std::vector<unsigned int> CurrentlyHeldKeys;
+
+    int Initialize();
+    int PollKeyEvents();
+
+    extern std::atomic<bool> Looping;
+    void MainLoop();
+    extern std::thread MainLoopThread;
+
+    struct CommonKey {
+        unsigned int kLinux;
+        unsigned int kWindows;
+    };
+    extern std::unordered_map<std::string, CommonKey> KeyList;
+
+    const std::string kToString(unsigned int tk);
+    const std::string bindsToString(std::vector<unsigned int> binds);
+}

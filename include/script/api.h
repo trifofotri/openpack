@@ -1,0 +1,13 @@
+#pragma once
+
+extern "C" {
+#include <lua.h>
+#include <lauxlib.h>
+}
+
+namespace OPApi {
+    void Register(lua_State* L);
+
+    int print(lua_State* L);
+    int sleep(lua_State* L);
+}
