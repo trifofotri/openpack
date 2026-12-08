@@ -31,7 +31,7 @@ int SDLBackend::Initialize() {
         return -2;
     }
 
-    SDLRendererPtr = SDL_CreateRenderer(SDLWindowPtr, -1, 0);
+    SDLRendererPtr = SDL_CreateRenderer(SDLWindowPtr, -1, SDL_RENDERER_PRESENTVSYNC);
 
     if (!SDLRendererPtr) {
         spdlog::error("Couldn't create SDL renderer: {}", SDL_GetError());

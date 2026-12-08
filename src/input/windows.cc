@@ -18,7 +18,8 @@ typedef unsigned __int64 QWORD; // i couldn't figure out what to include for thi
 // code from https://learn.microsoft.com/en-us/windows/win32/inputdev/using-raw-input
 
 static UINT  g_bufferSize = 64 * sizeof(RAWINPUT);
-static void* g_pBuffer = NULL;
+static void* g_pBuffer = malloc(g_bufferSize);
+static HWND g_hwnd = NULL;
 
 static void ProcessInput(const RAWINPUT* input) {
     if (input->header.dwType == RIM_TYPEKEYBOARD)
@@ -91,21 +92,21 @@ void DrainRawInputQueue(void) {
 }
 
 int InputCommon::Initialize() {
+    g_pBuffer = malloc(g_bufferSize);
+
+    WNDCLASSW wc = {};
+    wc.lpfnWndProc = DefWindowProcW;
+    wc.hInstance  = GetModuleHandleW(NULL);
+    wc.lpszClassName = L"RawInputSink";
+    RegisterClassW(&wc);
+    g_hwnd = CreateWindowExW(0, wc.lpszClassName, L"", 0, 0, 0, 0, 0, HWND_MESSAGE, NULL, wc.hInstance, NULL);
+
     RAWINPUTDEVICE Rid[2];
+    Rid[0] = { 0x01, 0x02, RIDEV_INPUTSINK, g_hwnd }; // mouse
+    Rid[1] = { 0x01, 0x06, RIDEV_INPUTSINK, g_hwnd }; // keyboard
 
-    Rid[0].usUsagePage = 0x01;          // HID_USAGE_PAGE_GENERIC
-    Rid[0].usUsage = 0x02;              // HID_USAGE_GENERIC_MOUSE
-    Rid[0].dwFlags = RIDEV_NOLEGACY;    // adds mouse and also ignores legacy mouse messages
-    Rid[0].hwndTarget = 0;
-
-    Rid[1].usUsagePage = 0x01;          // HID_USAGE_PAGE_GENERIC
-    Rid[1].usUsage = 0x06;              // HID_USAGE_GENERIC_KEYBOARD
-    Rid[1].dwFlags = RIDEV_NOLEGACY;    // adds keyboard and also ignores legacy keyboard messages
-    Rid[1].hwndTarget = 0;
-
-    if (RegisterRawInputDevices(Rid, 2, sizeof(Rid[0])) == FALSE) {
-        spdlog::error("Windows input backend: Registration failed.");
-    }
+    if (!RegisterRawInputDevices(Rid, 2, sizeof(Rid[0])))
+        spdlog::error("Raw input registration failed: {}", GetLastError());
     return 0;
 }
 
