@@ -15,7 +15,6 @@ int main(int argc, char** argv) {
     ScriptManager::InstallScript("scripts/main2.lua");
     ScriptManager::InstallScript("scripts/main3.lua");
 
-    InputCommon::Initialize();
     InputCommon::Looping = true;
     InputCommon::MainLoopThread = std::thread(InputCommon::MainLoop);
     InputCommon::MainLoopThread.detach();

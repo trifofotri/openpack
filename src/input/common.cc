@@ -21,6 +21,7 @@ bool allBindsAreHeld(std::unique_ptr<Script>& s) {
 }
 
 void InputCommon::MainLoop() {
+    InputCommon::Initialize();
     while (InputCommon::Looping) {
         // poll everything, get new event
         InputCommon::PollKeyEvents();
