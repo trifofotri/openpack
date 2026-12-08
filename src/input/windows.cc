@@ -21,44 +21,66 @@ static UINT  g_bufferSize = 64 * sizeof(RAWINPUT);
 static void* g_pBuffer = malloc(g_bufferSize);
 static HWND g_hwnd = NULL;
 
+static uint64_t NowUsec() {
+    static const LARGE_INTEGER freq = [] {
+        LARGE_INTEGER f;
+        QueryPerformanceFrequency(&f);
+        return f;
+    }();
+    LARGE_INTEGER now;
+    QueryPerformanceCounter(&now);
+    return (uint64_t)(now.QuadPart / freq.QuadPart) * 1000000ULL + (uint64_t)(now.QuadPart % freq.QuadPart) * 1000000ULL / (uint64_t)freq.QuadPart;
+}
+
+static USHORT ResolveVKey(const RAWKEYBOARD* kb) {
+    const bool e0 = (kb->Flags & RI_KEY_E0) != 0;
+    switch (kb->VKey) {
+        case VK_SHIFT: return (USHORT)MapVirtualKeyW(kb->MakeCode, MAPVK_VSC_TO_VK_EX);
+        case VK_CONTROL: return e0 ? VK_RCONTROL : VK_LCONTROL;
+        case VK_MENU: return e0 ? VK_RMENU  : VK_LMENU;
+        default: return kb->VKey;
+    }
+}
+
+static void EmitKeyEvent(USHORT vk, bool pressed, uint64_t timeUsec) {
+    InputCommon::CurrentEvent.key = static_cast<decltype(InputCommon::CurrentEvent.key)>(vk);
+    InputCommon::CurrentEvent.etype = pressed ? InputCommon::KeyEventType::KEY_EVENT_PRESSED : InputCommon::KeyEventType::KEY_EVENT_RELEASED;
+    InputCommon::CurrentEvent.etime = timeUsec;
+}
+
+struct MouseButtonFlags {
+    USHORT down;
+    USHORT up;
+    USHORT vk;
+};
+
+static const MouseButtonFlags kMouseButtons[] = {
+    { RI_MOUSE_LEFT_BUTTON_DOWN, RI_MOUSE_LEFT_BUTTON_UP, VK_LBUTTON  },
+    { RI_MOUSE_RIGHT_BUTTON_DOWN, RI_MOUSE_RIGHT_BUTTON_UP, VK_RBUTTON  },
+    { RI_MOUSE_MIDDLE_BUTTON_DOWN, RI_MOUSE_MIDDLE_BUTTON_UP, VK_MBUTTON  },
+    { RI_MOUSE_BUTTON_4_DOWN, RI_MOUSE_BUTTON_4_UP, VK_XBUTTON1 },
+    { RI_MOUSE_BUTTON_5_DOWN, RI_MOUSE_BUTTON_5_UP, VK_XBUTTON2 },
+};
+
 static void ProcessInput(const RAWINPUT* input) {
-    if (input->header.dwType == RIM_TYPEKEYBOARD)
-    {
+    const uint64_t now = NowUsec();
+ 
+    if (input->header.dwType == RIM_TYPEKEYBOARD) {
         const RAWKEYBOARD* kb = &input->data.keyboard;
-        const char* transition = (kb->Flags & RI_KEY_BREAK) ? "up" : "down";
-        const char* extended   = (kb->Flags & RI_KEY_E0)    ? " e0" :
-                                 (kb->Flags & RI_KEY_E1)    ? " e1" : "";
-        printf("keyboard: vk=0x%02x scan=0x%02x %s%s msg=0x%04x extra=0x%08x\n",
-            kb->VKey, kb->MakeCode, transition, extended,
-            kb->Message, kb->ExtraInformation);
-    }
-    else if (input->header.dwType == RIM_TYPEMOUSE)
-    {
+
+        if (kb->VKey == 0xFF) return;
+ 
+        const bool pressed = (kb->Flags & RI_KEY_BREAK) == 0;
+        EmitKeyEvent(ResolveVKey(kb), pressed, now);
+
+    } else if (input->header.dwType == RIM_TYPEMOUSE) {
         const RAWMOUSE* mouse = &input->data.mouse;
-        const char* moveMode  = (mouse->usFlags & MOUSE_MOVE_ABSOLUTE) ? "abs" : "rel";
+ 
+        for (const auto& b : kMouseButtons) {
+            if (mouse->usButtonFlags & b.down) EmitKeyEvent(b.vk, true,  now);
+            if (mouse->usButtonFlags & b.up) EmitKeyEvent(b.vk, false, now);
+        }
 
-        printf("mouse: move %s dx=%d dy=%d\n", moveMode, mouse->lLastX, mouse->lLastY);
-
-        if (mouse->usButtonFlags & RI_MOUSE_LEFT_BUTTON_DOWN)   printf("  left down\n");
-        if (mouse->usButtonFlags & RI_MOUSE_LEFT_BUTTON_UP)     printf("  left up\n");
-        if (mouse->usButtonFlags & RI_MOUSE_RIGHT_BUTTON_DOWN)  printf("  right down\n");
-        if (mouse->usButtonFlags & RI_MOUSE_RIGHT_BUTTON_UP)    printf("  right up\n");
-        if (mouse->usButtonFlags & RI_MOUSE_MIDDLE_BUTTON_DOWN) printf("  middle down\n");
-        if (mouse->usButtonFlags & RI_MOUSE_MIDDLE_BUTTON_UP)   printf("  middle up\n");
-        if (mouse->usButtonFlags & RI_MOUSE_BUTTON_4_DOWN)      printf("  x1 down\n");
-        if (mouse->usButtonFlags & RI_MOUSE_BUTTON_4_UP)        printf("  x1 up\n");
-        if (mouse->usButtonFlags & RI_MOUSE_BUTTON_5_DOWN)      printf("  x2 down\n");
-        if (mouse->usButtonFlags & RI_MOUSE_BUTTON_5_UP)        printf("  x2 up\n");
-
-        if (mouse->usButtonFlags & RI_MOUSE_WHEEL)
-            printf("  wheel delta=%d\n",  (int)(short)mouse->usButtonData);
-        if (mouse->usButtonFlags & RI_MOUSE_HWHEEL)
-            printf("  hwheel delta=%d\n", (int)(short)mouse->usButtonData);
-    }
-    else if (input->header.dwType == RIM_TYPEHID)
-    {
-        const RAWHID* hid = &input->data.hid;
-        printf("hid: count=%u size=%u\n", hid->dwCount, hid->dwSizeHid);
     }
 }
 

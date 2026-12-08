@@ -184,6 +184,12 @@ std::unordered_map<std::string, InputCommon::CommonKey> InputCommon::KeyList = {
     {"Numpad.",     {83,            0x6E}},
     {"Numpad/",     {98,            0x6F}},
     {"NumpadEnter", {96,            0x0D}},
+    
+    {"Mouse1",      {272,           0x01}}, 
+    {"Mouse2",      {273,           0x02}},
+    {"Mouse3",      {274,           0x04}},
+    {"Mouse4",      {275,           0x05}}, 
+    {"Mouse5",      {276,           0x06}}
 };
 
 const std::string InputCommon::kToString(unsigned int tk) {
