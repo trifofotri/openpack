@@ -9,9 +9,14 @@
 #include <cstdio>
 #include <cstdlib>
 
-typedef unsigned __int64 QWORD;
+typedef unsigned __int64 QWORD; // i couldn't figure out what to include for this
+
+// https://learn.microsoft.com/en-us/windows/win32/multimedia/max
+#define max(a, b)  (((a) > (b)) ? (a) : (b))
+// i'm stupid and i've never touched windows api so i know everything here could've been done a lot better but meh
 
 // code from https://learn.microsoft.com/en-us/windows/win32/inputdev/using-raw-input
+
 static UINT  g_bufferSize = 64 * sizeof(RAWINPUT);
 static void* g_pBuffer = NULL;
 
@@ -115,7 +120,7 @@ int InputCommon::PollKeyEvents() {
             case WM_INPUT: {
                 /* Phase 1: read the event carried by this WM_INPUT message. */
                 UINT bufferSize = g_bufferSize;
-                if (GetRawInputData((HRAWINPUT)lParam, RID_INPUT, g_pBuffer, &bufferSize, sizeof(RAWINPUTHEADER)) != (UINT)-1)
+                if (GetRawInputData((HRAWINPUT)msg.lParam, RID_INPUT, g_pBuffer, &bufferSize, sizeof(RAWINPUTHEADER)) != (UINT)-1)
                 {
                     ProcessInput((RAWINPUT*)g_pBuffer);
                 }
