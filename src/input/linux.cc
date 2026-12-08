@@ -60,10 +60,12 @@ int InputCommon::PollKeyEvents() {
             }
             case LIBINPUT_EVENT_KEYBOARD_KEY: {
                 libinput_event_keyboard* kb = libinput_event_get_keyboard_event(ev);
-                CurrentEvent.key = libinput_event_keyboard_get_key(kb);
                 bool pressed = libinput_event_keyboard_get_key_state(kb) == LIBINPUT_KEY_STATE_PRESSED;
-                CurrentEvent.etype = pressed ? KeyEventType::KEY_EVENT_PRESSED : KeyEventType::KEY_EVENT_RELEASED;
-                CurrentEvent.etime =  libinput_event_keyboard_get_time_usec(kb);
+                PendingEvents.push_back({
+                    libinput_event_keyboard_get_key(kb),
+                    pressed ? KeyEventType::KEY_EVENT_PRESSED : KeyEventType::KEY_EVENT_RELEASED,
+                    (uint64_t)libinput_event_keyboard_get_time_usec(kb)
+                });
 #ifdef COILPACK_DEBUG
                 spdlog::info("key {} {}", CurrentEvent.key, pressed ? "down" : "up");
 #endif

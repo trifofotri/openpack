@@ -43,9 +43,11 @@ static USHORT ResolveVKey(const RAWKEYBOARD* kb) {
 }
 
 static void EmitKeyEvent(USHORT vk, bool pressed, uint64_t timeUsec) {
-    InputCommon::CurrentEvent.key = static_cast<decltype(InputCommon::CurrentEvent.key)>(vk);
-    InputCommon::CurrentEvent.etype = pressed ? InputCommon::KeyEventType::KEY_EVENT_PRESSED : InputCommon::KeyEventType::KEY_EVENT_RELEASED;
-    InputCommon::CurrentEvent.etime = timeUsec;
+    PendingEvents.push_back({
+        static_cast<decltype(InputCommon::CurrentEvent.key)>(vk),
+        pressed ? InputCommon::KeyEventType::KEY_EVENT_PRESSED : InputCommon::KeyEventType::KEY_EVENT_RELEASED,
+        timeUsec
+    });
 }
 
 struct MouseButtonFlags {

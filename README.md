@@ -1,4 +1,4 @@
-<img align="left" style="width:150px" src="res/op-icon-better.png" width="150px">
+<img align="left" style="width:150px" src="res/op3-icon.png" width="150px">
 
 ***openpack***
 
@@ -8,7 +8,6 @@ This tool is still a Work In Progress.
 
 ---
 
-<br>
 <br>
 
 *README IS WORK IN PROGRESS TOO*

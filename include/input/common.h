@@ -19,7 +19,7 @@ namespace InputCommon {
         unsigned long long etime; // in microseconds
     };
 
-    extern struct KeyEventObject CurrentEvent;
+    extern std::vector<KeyEventObject> PendingEvents;
     extern std::vector<unsigned int> CurrentlyHeldKeys;
 
     int Initialize();

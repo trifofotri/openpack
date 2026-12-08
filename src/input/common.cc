@@ -7,7 +7,7 @@
 #include <algorithm>
 #include <chrono>
 
-struct InputCommon::KeyEventObject InputCommon::CurrentEvent;
+std::vector<InputCommon::KeyEventObject> InputCommon::PendingEvents;
 std::atomic<bool> InputCommon::Looping;
 std::thread InputCommon::MainLoopThread;
 std::vector<unsigned int> InputCommon::CurrentlyHeldKeys;
@@ -27,14 +27,16 @@ void InputCommon::MainLoop() {
         InputCommon::PollKeyEvents();
 
         // update InputCommon::CurrentlyHeldKeys
-        if (InputCommon::CurrentEvent.etype == InputCommon::KEY_EVENT_PRESSED) {
-            if (std::find(CurrentlyHeldKeys.begin(), CurrentlyHeldKeys.end(), InputCommon::CurrentEvent.key) == CurrentlyHeldKeys.end()) {
-                CurrentlyHeldKeys.push_back(InputCommon::CurrentEvent.key);
+        for (const auto& e : PendingEvents) {
+            if (e.etype == KeyEventType::KEY_EVENT_PRESSED) {
+                if (std::find(CurrentlyHeldKeys.begin(), CurrentlyHeldKeys.end(), e.key) == CurrentlyHeldKeys.end())
+                    CurrentlyHeldKeys.push_back(e.key);
+            } else {
+                auto it = std::find(CurrentlyHeldKeys.begin(), CurrentlyHeldKeys.end(), e.key);
+                if (it != CurrentlyHeldKeys.end()) CurrentlyHeldKeys.erase(it);
             }
-        } else if (InputCommon::CurrentEvent.etype == InputCommon::KEY_EVENT_RELEASED) {
-            auto it = std::find(CurrentlyHeldKeys.begin(), CurrentlyHeldKeys.end(), InputCommon::CurrentEvent.key);
-            if (it != CurrentlyHeldKeys.end()) CurrentlyHeldKeys.erase(it);
         }
+        PendingEvents.clear();
 
         // update global debounce
         // https://stackoverflow.com/questions/2831841/how-to-get-the-time-in-milliseconds-in-c
@@ -184,7 +186,7 @@ std::unordered_map<std::string, InputCommon::CommonKey> InputCommon::KeyList = {
     {"Numpad.",     {83,            0x6E}},
     {"Numpad/",     {98,            0x6F}},
     {"NumpadEnter", {96,            0x0D}},
-    
+
     {"Mouse1",      {272,           0x01}}, 
     {"Mouse2",      {273,           0x02}},
     {"Mouse3",      {274,           0x04}},
