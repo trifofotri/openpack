@@ -1,13 +1,19 @@
+#define WIN32_LEAN_AND_MEAN
+#define NOMINMAX
+#include <windows.h>
+
 #include <input/common.h>
 
 #include <spdlog/spdlog.h>
+#include <algorithm>
+#include <cstdio>
+#include <cstdlib>
 
-#ifdef _WIN32
-#include <windows.h>
-#include <winuser.h>
-#endif
+typedef unsigned __int64 QWORD;
 
 // code from https://learn.microsoft.com/en-us/windows/win32/inputdev/using-raw-input
+static UINT  g_bufferSize = 64 * sizeof(RAWINPUT);
+static void* g_pBuffer = NULL;
 
 static void ProcessInput(const RAWINPUT* input) {
     if (input->header.dwType == RIM_TYPEKEYBOARD)
@@ -92,13 +98,14 @@ int InputCommon::Initialize() {
     Rid[1].dwFlags = RIDEV_NOLEGACY;    // adds keyboard and also ignores legacy keyboard messages
     Rid[1].hwndTarget = 0;
 
-    if (RegisterRawInputDevices(Rid, 4, sizeof(Rid[0])) == FALSE) {
+    if (RegisterRawInputDevices(Rid, 2, sizeof(Rid[0])) == FALSE) {
         spdlog::error("Windows input backend: Registration failed.");
     }
     return 0;
 }
 
 int InputCommon::PollKeyEvents() {
+    MSG msg;
     while (PeekMessageW(&msg, NULL, 0, WM_INPUT - 1, PM_REMOVE) || PeekMessageW(&msg, NULL, WM_INPUT + 1, 0xFFFF, PM_REMOVE)) {
         switch (msg.message) {
             case WM_QUIT: {
