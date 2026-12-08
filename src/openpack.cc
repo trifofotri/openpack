@@ -1,5 +1,6 @@
 #include <openpack.h>
 #include <spdlog/spdlog.h>
+#include <SDL_main.h>
 #include <interface/sdl.h>
 #include <script/script_manager.h>
 #include <input/common.h>
@@ -7,7 +8,7 @@
 bool OP::globalDebounce = false;
 unsigned long long OP::globalLastTriggerTime = 0;
 
-int main(void) {
+int main(int argc, char** argv) {
     spdlog::info("Welcome to openpack!");
 
     ScriptManager::InstallScript("scripts/main.lua");
