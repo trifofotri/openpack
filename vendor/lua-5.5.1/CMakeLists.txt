@@ -16,7 +16,7 @@ set(publicHeaderFiles lauxlib.h lua.h luaconf.h lualib.h)
 list(TRANSFORM srcFiles PREPEND ${srcDir}/)
 list(TRANSFORM publicHeaderFiles PREPEND ${srcDir}/)
 
-add_library(lua
+add_library(lua STATIC
     ${srcFiles})
 
 target_compile_definitions(lua
