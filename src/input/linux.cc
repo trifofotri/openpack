@@ -42,7 +42,7 @@ int InputCommon::Initialize() {
 
 int InputCommon::PollKeyEvents() {
     if (libinput_dispatch(li) < 0) {
-        spdlog::error("libinput_dispatch failed!");
+        spdlog::error("Linux input backend: libinput_dispatch failed!");
         return -1;
     }
 

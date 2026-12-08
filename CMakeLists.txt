@@ -4,7 +4,9 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 find_package(SDL2 REQUIRED)
-find_package(Libinput)
+if(LINUX)
+    find_package(Libinput REQUIRED)
+endif()
 
 add_subdirectory(vendor/spdlog)
 
@@ -27,13 +29,20 @@ add_executable(openpack
     src/interface/imgui.cc
     src/script/script_manager.cc
     src/input/common.cc
-    src/input/linux.cc
     src/script/api.cc
     src/config/config.cc
     src/script/script.cc
 )
 
+if(LINUX)
+    target_sources(openpack PRIVATE src/input/linux.cc)
+    target_link_libraries(openpack PRIVATE Libinput::Libinput udev)
+elseif(WIN32)
+    target_sources(openpack PRIVATE src/input/windows.cc)
+    target_link_libraries(openpack PRIVATE SDL2::SDL2main)
+endif()
+
 include_directories(openpack include/ vendor/spdlog/include vendor/imgui vendor/lua-5.5.1/src)
-target_link_libraries(openpack
-    spdlog::spdlog SDL2::SDL2main SDL2::SDL2 imgui lua::lib Libinput::Libinput udev
+target_link_libraries(openpack PRIVATE
+    spdlog::spdlog SDL2::SDL2 imgui lua::lib
 )
