@@ -43,8 +43,8 @@ static USHORT ResolveVKey(const RAWKEYBOARD* kb) {
 }
 
 static void EmitKeyEvent(USHORT vk, bool pressed, uint64_t timeUsec) {
-    PendingEvents.push_back({
-        static_cast<decltype(InputCommon::CurrentEvent.key)>(vk),
+    InputCommon::PendingEvents.push_back({
+        vk,
         pressed ? InputCommon::KeyEventType::KEY_EVENT_PRESSED : InputCommon::KeyEventType::KEY_EVENT_RELEASED,
         timeUsec
     });
@@ -130,7 +130,7 @@ int InputCommon::Initialize() {
     Rid[1] = { 0x01, 0x06, RIDEV_INPUTSINK, g_hwnd }; // keyboard
 
     if (!RegisterRawInputDevices(Rid, 2, sizeof(Rid[0])))
-        spdlog::error("Raw input registration failed: {}", GetLastError());
+        spdlog::error("Windows input backend: Raw input registration failed: {}", GetLastError());
     return 0;
 }
 
