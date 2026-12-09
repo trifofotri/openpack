@@ -24,6 +24,10 @@ namespace InputCommon {
 
     int Initialize();
     int PollKeyEvents();
+    
+    void Bind(std::vector<unsigned int>* binds);
+    extern bool Binding;
+    extern std::vector<unsigned int>* currentlyBindingBinds; // grr
 
     extern std::atomic<bool> Looping;
     void MainLoop();

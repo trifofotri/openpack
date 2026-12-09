@@ -11,10 +11,6 @@
 #include <string>
 #include <vector>
 
-static bool waitingForInput = false;
-static unsigned long long bindingScriptIndex = 0;
-static std::vector<unsigned int> bindingHeldKeys;
-
 void CoilpackImGui::DrawFrame() {
     if (ImGui::BeginTabBar("Main tab bar")) {
         if (ImGui::BeginTabItem("Main")) {
@@ -42,13 +38,11 @@ void CoilpackImGui::DrawFrame() {
                         ImGui::TextDisabled("%s", authorText.c_str());
                         ImGui::Separator();
                         if (ImGui::Button("Bind")) {
-                            waitingForInput = true;
-                            bindingScriptIndex = i;
-                            bindingHeldKeys.clear();
+                            InputCommon::Bind(&s->binds);
                         }
                         ImGui::SameLine();
                         
-                        if (waitingForInput && bindingScriptIndex == i) {
+                        if (InputCommon::Binding && &s->binds == InputCommon::currentlyBindingBinds) {
                             ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.113f, 0.517f, 0.729f, 1.0f));
                             ImGui::TextWrapped("Press any key to bind...");
                             ImGui::PopStyleColor();
@@ -71,40 +65,52 @@ void CoilpackImGui::DrawFrame() {
 
         if (ImGui::BeginTabItem("Settings")) {
             ImGui::Spacing();
-            if (ImGui::BeginChild("##ScriptSettings", ImVec2(0, 0), ImGuiChildFlags_Borders | ImGuiChildFlags_AutoResizeY | ImGuiChildFlags_AlwaysUseWindowPadding)) {
-                ImGui::SeparatorText("Script");  // (ImGui 1.89+)
 
-                ImGui::SetNextItemWidth(120.0f);
-                if (ImGui::InputInt("Global debounce (ms)", &OPConfig::GlobalScriptDebounceMS, 10, 100)) {
-                    OPConfig::GlobalScriptDebounceMS = std::max(0, OPConfig::GlobalScriptDebounceMS);
+            if (ImGui::CollapsingHeader("Script settings")) {
+                if (ImGui::BeginChild("##ScriptSettingsGlobalDebounce", ImVec2(0, 0), ImGuiChildFlags_Borders | ImGuiChildFlags_AutoResizeY | ImGuiChildFlags_AlwaysUseWindowPadding)) {
+                    ImGui::SeparatorText("Global debounce time");
+
+                    ImGui::SetNextItemWidth(120.0f);
+                    if (ImGui::InputInt("Global debounce (ms)", &OPConfig::GlobalScriptDebounceMS, 10, 100)) {
+                        OPConfig::GlobalScriptDebounceMS = std::max(0, OPConfig::GlobalScriptDebounceMS);
+                    }
+
+                    ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
+                    ImGui::TextWrapped("Applied globally, after each script's own debounce.");
+                    ImGui::PopStyleColor();
+
+                    ImGui::Spacing();
                 }
-
-                ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
-                ImGui::TextWrapped("Applied globally, after each script's own debounce.");
-                ImGui::PopStyleColor();
-
-                ImGui::Spacing();
+                ImGui::EndChild();
+                
             }
-            ImGui::EndChild();
+            
+            if (ImGui::CollapsingHeader("Openpack settings")) {
+                if (ImGui::BeginChild("##ScriptSettingsKillSwitch", ImVec2(0, 0), ImGuiChildFlags_Borders | ImGuiChildFlags_AutoResizeY | ImGuiChildFlags_AlwaysUseWindowPadding)) {
+                    ImGui::SeparatorText("Kill switch");
+                    ImGui::SetNextItemWidth(120.0f);
+                    if (ImGui::Button("Bind")) {
+                        InputCommon::Bind(&OPConfig::KillSwitchBinds);
+                    }
+                    ImGui::SameLine();
 
+                    if (InputCommon::Binding && &OPConfig::KillSwitchBinds == InputCommon::currentlyBindingBinds) {
+                        ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.113f, 0.517f, 0.729f, 1.0f));
+                        ImGui::TextWrapped("Press any key to bind...");
+                        ImGui::PopStyleColor();
+                    } else {
+                        ImGui::TextWrapped("Current bind: %s", InputCommon::bindsToString(OPConfig::KillSwitchBinds).c_str());
+                    }
+
+                    ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
+                    ImGui::TextWrapped("Kills openpack.");
+                    ImGui::PopStyleColor();
+                }
+                ImGui::EndChild();
+            }
             
             ImGui::EndTabItem();
         }
         ImGui::EndTabBar();
-    }
-
-    // binding code section, i know this is also in input/common.cc and i know this can be done better but i really can't be bothered
-    if (waitingForInput) {
-        if (InputCommon::CurrentEvent.etype == InputCommon::KEY_EVENT_PRESSED) {
-            if (std::find(bindingHeldKeys.begin(), bindingHeldKeys.end(), InputCommon::CurrentEvent.key) == bindingHeldKeys.end()) {
-                bindingHeldKeys.push_back(InputCommon::CurrentEvent.key);
-            }
-        } else if (InputCommon::CurrentEvent.etype == InputCommon::KEY_EVENT_RELEASED) {
-            auto it = std::find(bindingHeldKeys.begin(), bindingHeldKeys.end(), InputCommon::CurrentEvent.key);
-            if (it != bindingHeldKeys.end()) {
-                ScriptManager::LoadedScripts[bindingScriptIndex]->binds = bindingHeldKeys;
-                waitingForInput = false;
-            }
-        }
     }
 }

@@ -7,11 +7,16 @@
 #include <unistd.h>
 #include <fcntl.h>
 #include <cerrno>
+#include <poll.h>
 
 // https://wayland.freedesktop.org/libinput/doc/latest/api/
-static int open_restricted(const char *path, int flags, void *user_data) {
+static int open_restricted(const char *path, int flags, void *) {
     int fd = open(path, flags);
-    return fd < 0 ? -errno : fd;
+    if (fd < 0) {
+        spdlog::error("Failed to open {}: {}", path, strerror(errno));
+        return -errno;
+    }
+    return fd;
 }
  
 static void close_restricted(int fd, void *user_data) {
@@ -25,6 +30,7 @@ static const libinput_interface kInterface = {
 
 static udev *udevCtx = nullptr;
 static libinput *li = nullptr;
+static pollfd pfd = {0};
 
 int InputCommon::Initialize() {
     udevCtx = udev_new();
@@ -37,10 +43,15 @@ int InputCommon::Initialize() {
         spdlog::error("Linux input backend: Failed to assign seat0");
         return -3;
     }
+
+    pfd = { libinput_get_fd(li), POLLIN, 0 };
     return 0;
 }
 
 int InputCommon::PollKeyEvents() {
+    int r = poll(&pfd, 1, 100);
+    if (r < 0 && errno != EINTR) InputCommon::Looping = false;
+
     if (libinput_dispatch(li) < 0) {
         spdlog::error("Linux input backend: libinput_dispatch failed!");
         return -1;

@@ -6,11 +6,14 @@
 #include <spdlog/spdlog.h>
 #include <algorithm>
 #include <chrono>
+#include <iterator>
 
 std::vector<InputCommon::KeyEventObject> InputCommon::PendingEvents;
 std::atomic<bool> InputCommon::Looping;
 std::thread InputCommon::MainLoopThread;
 std::vector<unsigned int> InputCommon::CurrentlyHeldKeys;
+std::vector<unsigned int>* InputCommon::currentlyBindingBinds;
+bool InputCommon::Binding = false;
 
 bool allBindsAreHeld(std::unique_ptr<Script>& s) {
     if (s->binds.empty()) return false;
@@ -27,11 +30,15 @@ void InputCommon::MainLoop() {
         InputCommon::PollKeyEvents();
 
         // update InputCommon::CurrentlyHeldKeys
-        for (const auto& e : PendingEvents) {
+        for (auto& e : PendingEvents) {
             if (e.etype == KeyEventType::KEY_EVENT_PRESSED) {
                 if (std::find(CurrentlyHeldKeys.begin(), CurrentlyHeldKeys.end(), e.key) == CurrentlyHeldKeys.end())
                     CurrentlyHeldKeys.push_back(e.key);
             } else {
+                if (Binding) {
+                    std::copy(CurrentlyHeldKeys.begin(), CurrentlyHeldKeys.end(), std::back_inserter(*currentlyBindingBinds));
+                    InputCommon::Binding = false;
+                }
                 auto it = std::find(CurrentlyHeldKeys.begin(), CurrentlyHeldKeys.end(), e.key);
                 if (it != CurrentlyHeldKeys.end()) CurrentlyHeldKeys.erase(it);
             }
@@ -56,7 +63,7 @@ void InputCommon::MainLoop() {
                 s->debounce = false;
             }
         
-            if (allBindsAreHeld(s) && !OP::globalDebounce && !s->debounce && !s->running) {
+            if (allBindsAreHeld(s) && !Binding && !OP::globalDebounce && !s->debounce && !s->running) {
                 spdlog::info("Triggering script: {}", s->name);
                 s->running = true; // hack i think
                 std::thread st(&Script::Run, s.get());
@@ -68,6 +75,13 @@ void InputCommon::MainLoop() {
             }
         }
     }
+}
+
+void InputCommon::Bind(std::vector<unsigned int>* binds) {
+    InputCommon::CurrentlyHeldKeys.clear();
+    InputCommon::Binding = true;
+    binds->clear();
+    InputCommon::currentlyBindingBinds = binds;
 }
 
 // https://learn.microsoft.com/en-us/windows/win32/inputdev/virtual-key-codes
