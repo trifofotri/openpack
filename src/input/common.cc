@@ -15,9 +15,9 @@ std::vector<unsigned int> InputCommon::CurrentlyHeldKeys;
 std::vector<unsigned int>* InputCommon::currentlyBindingBinds;
 bool InputCommon::Binding = false;
 
-bool allBindsAreHeld(std::unique_ptr<Script>& s) {
-    if (s->binds.empty()) return false;
-    for (auto& k : s->binds) {
+bool allBindsAreHeld(std::vector<unsigned int>* binds) {
+    if (binds->empty()) return false;
+    for (auto& k : *binds) {
         if (std::find(InputCommon::CurrentlyHeldKeys.begin(), InputCommon::CurrentlyHeldKeys.end(), k) == InputCommon::CurrentlyHeldKeys.end()) return false;
     }
     return true;
@@ -55,6 +55,11 @@ void InputCommon::MainLoop() {
             OP::globalDebounce = false;
         }
         
+        // kill switch
+        if (allBindsAreHeld(&OPConfig::KillSwitchBinds)) {
+            std::exit(69);
+        }
+
         // run the scripts with the appropriate binds
         for (auto& s : ScriptManager::LoadedScripts) {
             if (s->binds.empty()) continue; // prevents everything from breaking
@@ -63,7 +68,7 @@ void InputCommon::MainLoop() {
                 s->debounce = false;
             }
         
-            if (allBindsAreHeld(s) && !Binding && !OP::globalDebounce && !s->debounce && !s->running) {
+            if (allBindsAreHeld(&s->binds) && !Binding && !OP::globalDebounce && !s->debounce && !s->running) {
                 spdlog::info("Triggering script: {}", s->name);
                 s->running = true; // hack i think
                 std::thread st(&Script::Run, s.get());
@@ -221,7 +226,7 @@ const std::string InputCommon::kToString(unsigned int tk) {
 }
 
 const std::string InputCommon::bindsToString(std::vector<unsigned int> binds) {
-    if (binds.empty()) return "No binds.";
+    if (binds.empty()) return "No bind(s).";
     std::string s = "";
     for (auto k : binds) {
         if (k != binds.back()) {
