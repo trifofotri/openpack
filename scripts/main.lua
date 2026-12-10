@@ -4,7 +4,12 @@ metadata = {
     author = "3443e"
 }
 
+i_want = {
+    ["sensibility"] = types.float
+}
+
 function start()
+    print(types.float)
     print("hello before sleep")
     sleep(2000)
     print("hello after sleep")

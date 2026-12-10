@@ -1,6 +1,8 @@
 #pragma once
 
+#include <script/api.h>
 #include <string>
+#include <unordered_map>
 #include <vector>
 #include <atomic>
 
@@ -19,5 +21,6 @@ public:
     int debounceTimeMS;
     unsigned long long lastTriggerTime; // in ms
 
+    std::unordered_map<std::string, enum OPApi::globalType> wants;
     void Run();
 };

@@ -29,6 +29,12 @@ int OPApi::releaseKey(lua_State* L) {
     return 0;
 }
 
+void l_pushtablestring(lua_State* L , char* key , char* value) {
+    lua_pushstring(L, key);
+    lua_pushstring(L, value);
+    lua_settable(L, -3);
+} 
+
 void OPApi::Register(lua_State* L) {
     lua_pushcfunction(L, OPApi::print);
     lua_setglobal(L, "print");
@@ -41,4 +47,16 @@ void OPApi::Register(lua_State* L) {
 
     lua_pushcfunction(L, OPApi::releaseKey);
     lua_setglobal(L, "releaseKey");
+
+    lua_newtable(L);
+    lua_pushinteger(L, TYPE_INT);
+    lua_setfield(L, -2, "int");
+
+    lua_pushinteger(L, TYPE_FLOAT);
+    lua_setfield(L, -2, "float");
+
+    lua_pushinteger(L, TYPE_STRING);
+    lua_setfield(L, -2, "string");
+
+    lua_setglobal(L, "types");
 }
