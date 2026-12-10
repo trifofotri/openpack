@@ -2,3 +2,13 @@
 
 int OPConfig::GlobalScriptDebounceMS = 2000;
 std::vector<unsigned int> OPConfig::KillSwitchBinds;
+
+    // linux only
+#ifdef __linux__
+    bool OPConfig::PreventRecursion = false;
+#endif
+
+    // stuff that's windows-only
+#ifdef _WIN32
+
+#endif

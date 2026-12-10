@@ -86,7 +86,7 @@ void CoilpackImGui::DrawFrame() {
             }
             
             if (ImGui::CollapsingHeader("Openpack settings")) {
-                if (ImGui::BeginChild("##ScriptSettingsKillSwitch", ImVec2(0, 0), ImGuiChildFlags_Borders | ImGuiChildFlags_AutoResizeY | ImGuiChildFlags_AlwaysUseWindowPadding)) {
+                if (ImGui::BeginChild("##OPSettingsKillSwitch", ImVec2(0, 0), ImGuiChildFlags_Borders | ImGuiChildFlags_AutoResizeY | ImGuiChildFlags_AlwaysUseWindowPadding)) {
                     ImGui::SeparatorText("Kill switch");
                     ImGui::SetNextItemWidth(120.0f);
                     if (ImGui::Button("Bind")) {
@@ -107,6 +107,20 @@ void CoilpackImGui::DrawFrame() {
                     ImGui::PopStyleColor();
                 }
                 ImGui::EndChild();
+#ifdef __linux__
+                if (ImGui::BeginChild("##OPSettingsPreventRecursion", ImVec2(0, 0), ImGuiChildFlags_Borders | ImGuiChildFlags_AutoResizeY | ImGuiChildFlags_AlwaysUseWindowPadding)) {
+                    ImGui::SeparatorText("Recursion prevention");
+                    ImGui::SetNextItemWidth(120.0f);
+
+                    ImGui::Checkbox("Prevent?", &OPConfig::PreventRecursion);
+
+                    ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
+                    ImGui::TextWrapped("Prevents scripts from triggering other macros or themselves.");
+                    ImGui::TextColored(ImVec4(0.196, 0.450, 0.611, 1), "Linux only!");
+                    ImGui::PopStyleColor();
+                }
+                ImGui::EndChild();
+#endif
             }
             
             ImGui::EndTabItem();

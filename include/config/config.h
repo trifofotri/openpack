@@ -5,4 +5,14 @@
 namespace OPConfig {
     extern int GlobalScriptDebounceMS;
     extern std::vector<unsigned int> KillSwitchBinds;
+
+    // linux only stuff
+#ifdef __linux__
+    extern bool PreventRecursion;
+#endif
+
+    // stuff that's windows-only
+#ifdef _WIN32
+
+#endif
 }

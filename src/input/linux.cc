@@ -1,6 +1,7 @@
 #include <input/common.h>
 
 #include <spdlog/spdlog.h>
+#include <config/config.h>
 #include <libinput.h>
 #include <libudev.h>
 #include <linux/input-event-codes.h>
@@ -103,10 +104,10 @@ int InputCommon::PollKeyEvents() {
     }
 
     while (libinput_event *ev = libinput_get_event(li)) {
+        auto *dev = libinput_event_get_device(ev);
         switch (libinput_event_get_type(ev)) {
             case LIBINPUT_EVENT_DEVICE_ADDED: {
-                auto *dev = libinput_event_get_device(ev);
-                if (libinput_device_get_id_product(dev) == 0x6776) {
+                if (libinput_device_get_id_product(dev) == 0x6776 && OPConfig::PreventRecursion) {
                     spdlog::info("Linux input backend: Ignoring added device: {}", libinput_device_get_name(dev));
                 } else {
                     spdlog::info("Linux input backend: New device added: {}", libinput_device_get_name(dev));
@@ -114,13 +115,11 @@ int InputCommon::PollKeyEvents() {
                 break;
             }
             case LIBINPUT_EVENT_DEVICE_REMOVED: {
-                auto *dev = libinput_event_get_device(ev);
                 spdlog::info("Linux input backend: Device removed: {}", libinput_device_get_name(dev));
                 break;
             }
             case LIBINPUT_EVENT_KEYBOARD_KEY: {
-                auto *dev = libinput_event_get_device(ev);
-                if (libinput_device_get_id_product(dev) == 0x6776) break;
+                if (libinput_device_get_id_product(dev) == 0x6776 && OPConfig::PreventRecursion) break;
                 libinput_event_keyboard* kb = libinput_event_get_keyboard_event(ev);
                 bool pressed = libinput_event_keyboard_get_key_state(kb) == LIBINPUT_KEY_STATE_PRESSED;
                 PendingEvents.push_back({
@@ -131,6 +130,16 @@ int InputCommon::PollKeyEvents() {
 #ifdef COILPACK_DEBUG
                 spdlog::info("Linux input backend: {}: Key {} {}", (uint64_t)libinput_event_keyboard_get_time_usec(kb), libinput_event_keyboard_get_key(kb), pressed ? "down" : "up");
 #endif
+                break;
+            }
+            case LIBINPUT_EVENT_POINTER_BUTTON: {
+                libinput_event_pointer* p = libinput_event_get_pointer_event(ev);
+                bool pressed = libinput_event_pointer_get_button_state(p) == LIBINPUT_BUTTON_STATE_PRESSED;
+                PendingEvents.push_back({
+                    libinput_event_pointer_get_button(p),
+                    pressed ? KeyEventType::KEY_EVENT_PRESSED : KeyEventType::KEY_EVENT_RELEASED,
+                    (uint64_t) libinput_event_pointer_get_time_usec(p)
+                });
                 break;
             }
             default:
