@@ -41,4 +41,7 @@ namespace InputCommon {
 
     const std::string kToString(unsigned int tk);
     const std::string bindsToString(std::vector<unsigned int> binds);
+
+    void HoldKey(const std::string& k);
+    void ReleaseKey(const std::string& k);
 }

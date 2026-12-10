@@ -4,9 +4,11 @@
 #include <libinput.h>
 #include <libudev.h>
 #include <linux/input-event-codes.h>
+#include <linux/uinput.h>
 #include <unistd.h>
 #include <fcntl.h>
 #include <cerrno>
+#include <cstring>
 #include <poll.h>
 
 // https://wayland.freedesktop.org/libinput/doc/latest/api/
@@ -32,6 +34,9 @@ static udev *udevCtx = nullptr;
 static libinput *li = nullptr;
 static pollfd pfd = {0};
 
+static uinput_setup usetup = {0};
+static int uinput_fd = 0;
+
 int InputCommon::Initialize() {
     udevCtx = udev_new();
     if (!udevCtx) return -1;
@@ -45,6 +50,46 @@ int InputCommon::Initialize() {
     }
 
     pfd = { libinput_get_fd(li), POLLIN, 0 };
+
+    uinput_fd = open("/dev/uinput", O_WRONLY | O_NONBLOCK);
+    if (uinput_fd < 0) {
+        spdlog::error("Failed to open /dev/uinput: {}", strerror(errno));
+        return -4;
+    }
+
+    /*
+    * The ioctls below will enable the device that is about to be
+    * created, to pass key events, in this case the space key.
+    */
+
+    ioctl(uinput_fd, UI_SET_EVBIT, EV_KEY);
+    ioctl(uinput_fd, UI_SET_EVBIT, EV_SYN);
+    ioctl(uinput_fd, UI_SET_EVBIT, EV_REP);
+    for (int i = 0; i < 256; ++i) {
+        ioctl(uinput_fd, UI_SET_KEYBIT, i);
+    }
+
+    /*
+    ioctl(uinput_fd, UI_SET_KEYBIT, BTN_LEFT);
+    ioctl(uinput_fd, UI_SET_KEYBIT, BTN_RIGHT);
+    ioctl(uinput_fd, UI_SET_KEYBIT, BTN_MIDDLE);
+    ioctl(uinput_fd, UI_SET_KEYBIT, BTN_SIDE);
+    ioctl(uinput_fd, UI_SET_KEYBIT, BTN_EXTRA);
+
+    ioctl(uinput_fd, UI_SET_EVBIT, EV_REL);
+    ioctl(uinput_fd, UI_SET_RELBIT, REL_X);
+    ioctl(uinput_fd, UI_SET_RELBIT, REL_Y);
+    */
+
+    memset(&usetup, 0, sizeof(usetup));
+    usetup.id.bustype = BUS_USB;
+    usetup.id.vendor = 0x1234; /* sample vendor */
+    usetup.id.product = 0x6776; /* sample product */
+    strcpy(usetup.name, "OP device");
+
+    ioctl(uinput_fd, UI_DEV_SETUP, &usetup);
+    ioctl(uinput_fd, UI_DEV_CREATE);
+    
     return 0;
 }
 
@@ -61,7 +106,11 @@ int InputCommon::PollKeyEvents() {
         switch (libinput_event_get_type(ev)) {
             case LIBINPUT_EVENT_DEVICE_ADDED: {
                 auto *dev = libinput_event_get_device(ev);
-                spdlog::info("Linux input backend: Device added: {}", libinput_device_get_name(dev));
+                if (libinput_device_get_id_product(dev) == 0x6776) {
+                    spdlog::info("Linux input backend: Ignoring added device: {}", libinput_device_get_name(dev));
+                } else {
+                    spdlog::info("Linux input backend: New device added: {}", libinput_device_get_name(dev));
+                }
                 break;
             }
             case LIBINPUT_EVENT_DEVICE_REMOVED: {
@@ -70,6 +119,8 @@ int InputCommon::PollKeyEvents() {
                 break;
             }
             case LIBINPUT_EVENT_KEYBOARD_KEY: {
+                auto *dev = libinput_event_get_device(ev);
+                if (libinput_device_get_id_product(dev) == 0x6776) break;
                 libinput_event_keyboard* kb = libinput_event_get_keyboard_event(ev);
                 bool pressed = libinput_event_keyboard_get_key_state(kb) == LIBINPUT_KEY_STATE_PRESSED;
                 PendingEvents.push_back({
@@ -88,4 +139,28 @@ int InputCommon::PollKeyEvents() {
         libinput_event_destroy(ev);
     }
     return 0;
+}
+
+// https://www.kernel.org/doc/html/v4.12/input/uinput.html
+static void uinputEmit(int fd, int type, int code, int val) {
+   struct input_event ie;
+
+   ie.type = type;
+   ie.code = code;
+   ie.value = val;
+   /* timestamp values below are ignored */
+   ie.time.tv_sec = 0;
+   ie.time.tv_usec = 0;
+
+   write(fd, &ie, sizeof(ie));
+}
+
+void InputCommon::HoldKey(const std::string &k) {
+    uinputEmit(uinput_fd, EV_KEY, InputCommon::KeyList[k].kLinux, 1);
+    uinputEmit(uinput_fd, EV_SYN, SYN_REPORT, 0);
+}
+
+void InputCommon::ReleaseKey(const std::string &k) {
+    uinputEmit(uinput_fd, EV_KEY, InputCommon::KeyList[k].kLinux, 0);
+    uinputEmit(uinput_fd, EV_SYN, SYN_REPORT, 0);
 }

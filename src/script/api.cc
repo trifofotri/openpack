@@ -1,6 +1,7 @@
 #include <script/api.h>
 
 #include <spdlog/spdlog.h>
+#include <input/common.h>
 #include <thread>
 #include <chrono>
 
@@ -16,10 +17,28 @@ int OPApi::sleep(lua_State* L) {
     return 0;
 }
 
+int OPApi::holdKey(lua_State* L) {
+    const char* ks = lua_tostring(L, 1);
+    InputCommon::HoldKey(ks);
+    return 0;
+}
+
+int OPApi::releaseKey(lua_State* L) {
+    const char* ks = lua_tostring(L, 1);
+    InputCommon::ReleaseKey(ks);
+    return 0;
+}
+
 void OPApi::Register(lua_State* L) {
     lua_pushcfunction(L, OPApi::print);
     lua_setglobal(L, "print");
 
     lua_pushcfunction(L, OPApi::sleep);
     lua_setglobal(L, "sleep");
+
+    lua_pushcfunction(L, OPApi::holdKey);
+    lua_setglobal(L, "holdKey");
+
+    lua_pushcfunction(L, OPApi::releaseKey);
+    lua_setglobal(L, "releaseKey");
 }

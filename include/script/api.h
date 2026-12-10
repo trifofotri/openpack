@@ -10,4 +10,6 @@ namespace OPApi {
 
     int print(lua_State* L);
     int sleep(lua_State* L);
+    int holdKey(lua_State* L);
+    int releaseKey(lua_State* L);
 }

@@ -4,6 +4,7 @@
 #include <interface/sdl.h>
 #include <script/script_manager.h>
 #include <input/common.h>
+#include <unistd.h>
 
 bool OP::globalDebounce = false;
 unsigned long long OP::globalLastTriggerTime = 0;

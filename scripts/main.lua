@@ -8,4 +8,7 @@ function start()
     print("hello before sleep")
     sleep(2000)
     print("hello after sleep")
+    sleep(2000)
+    print("holding key")
+    holdKey("W")
 end

@@ -24,7 +24,11 @@ bool allBindsAreHeld(std::vector<unsigned int>* binds) {
 }
 
 void InputCommon::MainLoop() {
-    InputCommon::Initialize();
+    if (InputCommon::Initialize() < 0) {
+        spdlog::critical("Couldn't initialize input backend. Exiting.");
+        std::exit(-1);
+    }
+
     while (InputCommon::Looping) {
         // poll everything, get new event
         InputCommon::PollKeyEvents();
