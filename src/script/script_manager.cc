@@ -11,6 +11,7 @@ extern "C" {
 }
 
 std::vector<std::unique_ptr<Script>> ScriptManager::LoadedScripts;
+std::unordered_multimap<std::string, ScriptManager::CommonShared> ScriptManager::CommonSharedVariables;
 
 static void l_ParseShared(std::unique_ptr<Script>* s, lua_State *L) {
     lua_getglobal(L, "shared");
@@ -26,9 +27,9 @@ static void l_ParseShared(std::unique_ptr<Script>* s, lua_State *L) {
         if (lua_type(L, -2) == LUA_TSTRING && lua_isinteger(L, -1)) {
             const char *name = lua_tostring(L, -2);
             int type = (int)lua_tointeger(L, -1);
-            s->get()->shared[name] = (enum OPApi::globalType) type;
-            s->get()->shared_values[name] = std::malloc(OPApi::SHARED_VARIBALE_MAX_SIZE); // im proud of this hack or whatever lol
-            std::memset(s->get()->shared_values[name], 0x0, OPApi::SHARED_VARIBALE_MAX_SIZE);
+            s->get()->shared_variables[name].type = (enum OPApi::globalType) type;
+            s->get()->shared_variables[name].value = std::malloc(OPApi::SHARED_VARIBALE_MAX_SIZE); // im proud of this hack or whatever lol
+            std::memset(s->get()->shared_variables[name].value, 0x0, OPApi::SHARED_VARIBALE_MAX_SIZE);
         }
 
         lua_pop(L, 1);
@@ -79,5 +80,27 @@ int ScriptManager::InstallScript(const std::string &path) {
     spdlog::info("OPApi: \"{}\" by {} installed successfully", s->name, s->author);
 
     ScriptManager::LoadedScripts.push_back(std::move(s));
+    ScriptManager::UpdateCommonSharedVariables();
     return 0;
+}
+
+void ScriptManager::UpdateCommonSharedVariables() {
+    for (auto& s : ScriptManager::LoadedScripts) {
+        for (auto& v : s->shared_variables) {
+            bool found = false;
+            for (auto it = ScriptManager::CommonSharedVariables.begin(); it != ScriptManager::CommonSharedVariables.end(); ++it) {
+                if (it->first == v.first && v.second.type == it->second.type) {
+                    it->second.type = v.second.type;
+                    it->second.values.push_back(v.second.value);
+                    found = true;
+                }
+            }
+            if (!found) {
+                CommonShared n;
+                n.type = v.second.type;
+                n.values.push_back(v.second.value);
+                CommonSharedVariables.emplace(v.first, std::move(n));
+            }
+        }
+    }
 }

@@ -6,6 +6,11 @@
 #include <vector>
 #include <atomic>
 
+struct SharedVariable {
+    enum OPApi::globalType type;
+    void* value; // big hack
+};
+
 class Script {
 public:
     std::string path;
@@ -21,7 +26,6 @@ public:
     int debounceTimeMS;
     unsigned long long lastTriggerTime; // in ms
 
-    std::unordered_map<std::string, enum OPApi::globalType> shared;
-    std::unordered_map<std::string, void*> shared_values; // big hack 
+    std::unordered_map<std::string, SharedVariable> shared_variables; 
     void Run();
 };

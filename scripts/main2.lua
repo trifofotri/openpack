@@ -4,6 +4,10 @@ metadata = {
     author = "3443e"
 }
 
+shared = {
+    ["sensibility"] = types.string
+}
+
 function start()
     print("hello2 before sleep")
     sleep(2000)

@@ -12,6 +12,26 @@
 #include <string>
 #include <vector>
 
+static void h_ImGuiInputSharedVariables(const std::string& n, int t, void* v) {
+    switch (t) {
+        case OPApi::TYPE_INT: {
+            ImGui::SetNextItemWidth(120.0f);
+            ImGui::InputInt(n.c_str(), (int *) v);
+            break;
+        }
+        case OPApi::TYPE_FLOAT: {
+            ImGui::SetNextItemWidth(120.0f);
+            ImGui::InputFloat(n.c_str(), (float *) v);
+            break;
+        } 
+        case OPApi::TYPE_STRING: {
+            ImGui::SetNextItemWidth(120.0f);
+            ImGui::InputText(n.c_str(), (char *) v, OPApi::SHARED_VARIBALE_MAX_SIZE);
+            break;
+        } 
+    }
+}
+
 void CoilpackImGui::DrawFrame() {
     if (ImGui::BeginTabBar("Main tab bar")) {
         if (ImGui::BeginTabItem("Main")) {
@@ -56,22 +76,9 @@ void CoilpackImGui::DrawFrame() {
                             s->debounceTimeMS = std::max(0, s->debounceTimeMS);
                         }
 
-                        if (s->shared.size() >= 1 && ImGui::TreeNode("Shared")) {
-                            for (auto& k : s->shared) {
-                                switch (k.second) {
-                                    case OPApi::TYPE_INT: {
-                                        ImGui::InputInt(k.first.c_str(), (int *) s->shared_values[k.first]);
-                                        break;
-                                    }
-                                    case OPApi::TYPE_FLOAT: {
-                                        ImGui::InputFloat(k.first.c_str(), (float *) s->shared_values[k.first]);
-                                        break;
-                                    } 
-                                    case OPApi::TYPE_STRING: {
-                                        ImGui::InputText(k.first.c_str(), (char *) s->shared_values[k.first], OPApi::SHARED_VARIBALE_MAX_SIZE);
-                                        break;
-                                    } 
-                                }
+                        if (s->shared_variables.size() >= 1 && ImGui::TreeNode("Shared")) {
+                            for (auto& k : s->shared_variables) {
+                                h_ImGuiInputSharedVariables(k.first, k.second.type, k.second.value);
                             }
                             ImGui::TreePop();
                         }
@@ -87,8 +94,24 @@ void CoilpackImGui::DrawFrame() {
         if (ImGui::BeginTabItem("Common")) {
             ImGui::TextDisabled("Common shared globals from your scripts.");
 
-            for (auto& s : ScriptManager::LoadedScripts) {
-                
+            
+            for (auto it = ScriptManager::CommonSharedVariables.begin(); it != ScriptManager::CommonSharedVariables.end(); it++) {
+                std::string var_label(it->first.c_str());
+                switch (it->second.type) {
+                    case OPApi::TYPE_STRING:
+                        var_label += " : string";
+                        break;
+                    case OPApi::TYPE_FLOAT:
+                        var_label += " : float";
+                        break;
+                    case OPApi::TYPE_INT:
+                        var_label += " : int";
+                        break;
+                }
+                if (ImGui::TreeNode(var_label.c_str())) {
+                    h_ImGuiInputSharedVariables(it->first, it->second.type, it->second.values[0]);
+                    ImGui::TreePop();
+                }
             }
 
             ImGui::EndTabItem();

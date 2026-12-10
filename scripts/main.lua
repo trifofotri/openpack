@@ -5,7 +5,7 @@ metadata = {
 }
 
 shared = {
-    ["sensibility"] = types.float
+    ["sensitivity"] = types.float
 }
 
 function start()
