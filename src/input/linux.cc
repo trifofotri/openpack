@@ -78,7 +78,7 @@ int InputCommon::PollKeyEvents() {
                     (uint64_t)libinput_event_keyboard_get_time_usec(kb)
                 });
 #ifdef COILPACK_DEBUG
-                spdlog::info("key {} {}", CurrentEvent.key, pressed ? "down" : "up");
+                spdlog::info("Linux input backend: {}: Key {} {}", (uint64_t)libinput_event_keyboard_get_time_usec(kb), libinput_event_keyboard_get_key(kb), pressed ? "down" : "up");
 #endif
                 break;
             }
