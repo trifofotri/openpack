@@ -70,7 +70,6 @@ int InputCommon::Initialize() {
         ioctl(uinput_fd, UI_SET_KEYBIT, i);
     }
 
-    /*
     ioctl(uinput_fd, UI_SET_KEYBIT, BTN_LEFT);
     ioctl(uinput_fd, UI_SET_KEYBIT, BTN_RIGHT);
     ioctl(uinput_fd, UI_SET_KEYBIT, BTN_MIDDLE);
@@ -80,8 +79,7 @@ int InputCommon::Initialize() {
     ioctl(uinput_fd, UI_SET_EVBIT, EV_REL);
     ioctl(uinput_fd, UI_SET_RELBIT, REL_X);
     ioctl(uinput_fd, UI_SET_RELBIT, REL_Y);
-    */
-
+    
     memset(&usetup, 0, sizeof(usetup));
     usetup.id.bustype = BUS_USB;
     usetup.id.vendor = 0x1234; /* sample vendor */

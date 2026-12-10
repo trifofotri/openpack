@@ -1,4 +1,5 @@
 #include "imgui_internal.h"
+#include "script/api.h"
 #include <interface/imgui.h>
 #include <script/script_manager.h>
 #include <input/common.h>
@@ -55,11 +56,41 @@ void CoilpackImGui::DrawFrame() {
                             s->debounceTimeMS = std::max(0, s->debounceTimeMS);
                         }
 
+                        if (s->shared.size() >= 1 && ImGui::TreeNode("Shared")) {
+                            for (auto& k : s->shared) {
+                                switch (k.second) {
+                                    case OPApi::TYPE_INT: {
+                                        ImGui::InputInt(k.first.c_str(), (int *) s->shared_values[k.first]);
+                                        break;
+                                    }
+                                    case OPApi::TYPE_FLOAT: {
+                                        ImGui::InputFloat(k.first.c_str(), (float *) s->shared_values[k.first]);
+                                        break;
+                                    } 
+                                    case OPApi::TYPE_STRING: {
+                                        ImGui::InputText(k.first.c_str(), (char *) s->shared_values[k.first], OPApi::SHARED_VARIBALE_MAX_SIZE);
+                                        break;
+                                    } 
+                                }
+                            }
+                            ImGui::TreePop();
+                        }
+
                     }
                     ImGui::EndChild();
                 }
             }
             ImGui::EndChild();
+            ImGui::EndTabItem();
+        }
+
+        if (ImGui::BeginTabItem("Common")) {
+            ImGui::TextDisabled("Common shared globals from your scripts.");
+
+            for (auto& s : ScriptManager::LoadedScripts) {
+                
+            }
+
             ImGui::EndTabItem();
         }
 

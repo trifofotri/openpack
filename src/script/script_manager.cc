@@ -3,6 +3,7 @@
 #include <script/api.h>
 
 #include <memory>
+#include <cstring>
 #include <spdlog/spdlog.h>
 extern "C" {
 #include <lauxlib.h>
@@ -11,11 +12,11 @@ extern "C" {
 
 std::vector<std::unique_ptr<Script>> ScriptManager::LoadedScripts;
 
-static void l_ParseWants(std::unique_ptr<Script>* s, lua_State *L) {
-    lua_getglobal(L, "i_want");
+static void l_ParseShared(std::unique_ptr<Script>* s, lua_State *L) {
+    lua_getglobal(L, "shared");
 
     if (!lua_istable(L, -1)) {
-        fprintf(stderr, "i_want is not a table\n");
+        spdlog::error("OPApi: shared is not a table.");
         lua_pop(L, 1);
         return;
     }
@@ -25,7 +26,9 @@ static void l_ParseWants(std::unique_ptr<Script>* s, lua_State *L) {
         if (lua_type(L, -2) == LUA_TSTRING && lua_isinteger(L, -1)) {
             const char *name = lua_tostring(L, -2);
             int type = (int)lua_tointeger(L, -1);
-            s->get()->wants[name] = (enum OPApi::globalType) type;
+            s->get()->shared[name] = (enum OPApi::globalType) type;
+            s->get()->shared_values[name] = std::malloc(OPApi::SHARED_VARIBALE_MAX_SIZE); // im proud of this hack or whatever lol
+            std::memset(s->get()->shared_values[name], 0x0, OPApi::SHARED_VARIBALE_MAX_SIZE);
         }
 
         lua_pop(L, 1);
@@ -41,7 +44,7 @@ int ScriptManager::InstallScript(const std::string &path) {
     OPApi::Register(L);
 
     if (luaL_dofile(L, path.c_str()) != LUA_OK) {
-        spdlog::error("Lua error: {}",lua_tostring(L, -1));
+        spdlog::error("OPApi: Lua error: {}",lua_tostring(L, -1));
         lua_close(L);
         return -1;
     }
@@ -59,12 +62,12 @@ int ScriptManager::InstallScript(const std::string &path) {
     const char* author = lua_tostring(L, -1);
     
     if (!name || !description || !author) {
-        spdlog::error("Coudn't get metadata fields from script: \"{}\", make sure a global"
+        spdlog::error("OPApi: Coudn't get metadata fields from script: \"{}\", make sure a global"
         "metadata table exists with all of the required fields!", path);
         return -2;
     }
 
-    l_ParseWants(&s, L);
+    l_ParseShared(&s, L);
 
     s->path = path;
     s->name = std::string(name);
@@ -73,7 +76,7 @@ int ScriptManager::InstallScript(const std::string &path) {
 
     lua_close(L);
 
-    spdlog::info("\"{}\" by {} installed successfully", s->name, s->author);
+    spdlog::info("OPApi: \"{}\" by {} installed successfully", s->name, s->author);
 
     ScriptManager::LoadedScripts.push_back(std::move(s));
     return 0;

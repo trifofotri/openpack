@@ -4,7 +4,7 @@ metadata = {
     author = "3443e"
 }
 
-i_want = {
+shared = {
     ["sensibility"] = types.float
 }
 

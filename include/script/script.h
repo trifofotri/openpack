@@ -21,6 +21,7 @@ public:
     int debounceTimeMS;
     unsigned long long lastTriggerTime; // in ms
 
-    std::unordered_map<std::string, enum OPApi::globalType> wants;
+    std::unordered_map<std::string, enum OPApi::globalType> shared;
+    std::unordered_map<std::string, void*> shared_values; // big hack 
     void Run();
 };
