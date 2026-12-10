@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <cstdio>
 #include <cstdlib>
+#include <cstring>
 
 typedef unsigned __int64 QWORD; // i couldn't figure out what to include for this
 
@@ -161,4 +162,30 @@ int InputCommon::PollKeyEvents() {
 
     DrainRawInputQueue();
     return 0;
+}
+
+void InputCommon::HoldKey(const std::string &k) {
+    INPUT inputs[1] = {0};
+    std::memset(inputs, 0, sizeof(inputs));
+    inputs[0].type = INPUT_KEYBOARD;
+    inputs[0].ki.wVk = InputCommon::KeyList[k].kWindows;
+
+    UINT uSent = SendInput(ARRAYSIZE(inputs), inputs, sizeof(INPUT));
+    if (uSent != ARRAYSIZE(inputs)) {
+        spdlog::error("Windows input backend: SendInput() failed: 0x%x\n", HRESULT_FROM_WIN32(GetLastError()));
+    } 
+}
+
+void InputCommon::ReleaseKey(const std::string &k) {
+    INPUT inputs[1] = {0};
+    std::memset(inputs, 0, sizeof(inputs));
+
+    inputs[0].type = INPUT_KEYBOARD;
+    inputs[0].ki.wVk = InputCommon::KeyList[k].kWindows;
+    inputs[0].ki.dwFlags = KEYEVENTF_KEYUP;
+
+    UINT uSent = SendInput(ARRAYSIZE(inputs), inputs, sizeof(INPUT));
+    if (uSent != ARRAYSIZE(inputs)) {
+        spdlog::error("Windows input backend: SendInput() failed: 0x%x\n", HRESULT_FROM_WIN32(GetLastError()));
+    } 
 }
