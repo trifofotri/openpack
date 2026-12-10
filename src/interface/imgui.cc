@@ -1,17 +1,18 @@
-#include "imgui_internal.h"
-#include "script/api.h"
 #include <interface/imgui.h>
 #include <script/script_manager.h>
 #include <input/common.h>
 #include <config/config.h>
+#include <script/api.h>
 
 #include <spdlog/spdlog.h>
 #include <imgui.h>
 
 #include <algorithm>
 #include <string>
+#include <unordered_map>
 #include <vector>
 
+static std::unordered_map<void*, void*> commonSharedVariablesPreview;
 static void h_ImGuiInputSharedVariables(const std::string& n, int t, void* v) {
     switch (t) {
         case OPApi::TYPE_INT: {
@@ -31,6 +32,8 @@ static void h_ImGuiInputSharedVariables(const std::string& n, int t, void* v) {
         } 
     }
 }
+
+void CoilpackImGui::Initialize() {}
 
 void CoilpackImGui::DrawFrame() {
     if (ImGui::BeginTabBar("Main tab bar")) {
@@ -92,9 +95,11 @@ void CoilpackImGui::DrawFrame() {
         }
 
         if (ImGui::BeginTabItem("Common")) {
-            ImGui::TextDisabled("Common shared globals from your scripts.");
-
-            
+            ImGui::TextDisabled("Common shared variables across your scripts.");
+            ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
+            ImGui::TextWrapped("\"Not unified\" is for shared variables whose values are not the same across the scripts.");
+            ImGui::PopStyleColor();
+            ImGui::Separator();
             for (auto it = ScriptManager::CommonSharedVariables.begin(); it != ScriptManager::CommonSharedVariables.end(); it++) {
                 std::string var_label(it->first.c_str());
                 switch (it->second.type) {
@@ -108,8 +113,37 @@ void CoilpackImGui::DrawFrame() {
                         var_label += " : int";
                         break;
                 }
+                
+                for (auto& v : it->second.values) {
+                    if (*(int *)v != *(int *)it->second.values[0]) { // i don't even know man
+                        var_label += " (not unified)";
+                        break;
+                    }
+                }
+
                 if (ImGui::TreeNode(var_label.c_str())) {
-                    h_ImGuiInputSharedVariables(it->first, it->second.type, it->second.values[0]);
+                    if (commonSharedVariablesPreview.count(&it->second.values) <= 0) {
+                        commonSharedVariablesPreview[&it->second.values] = malloc(OPApi::SHARED_VARIBALE_MAX_SIZE);
+                        memset(commonSharedVariablesPreview[&it->second.values], 0, OPApi::SHARED_VARIBALE_MAX_SIZE);
+                    }
+                    h_ImGuiInputSharedVariables(it->first, it->second.type, commonSharedVariablesPreview[&it->second.values]);
+                    ImGui::SameLine();
+                    if (ImGui::Button("Update")) {
+                        void* src = commonSharedVariablesPreview[&it->second.values];
+                        for (auto& v : it->second.values) {
+                            switch (it->second.type) {
+                                case OPApi::TYPE_INT:
+                                    *(int*)v = *(int*)src;
+                                    break;
+                                case OPApi::TYPE_FLOAT:
+                                    *(float*)v = *(float*)src;
+                                    break;
+                                case OPApi::TYPE_STRING:
+                                    memcpy(v, src, OPApi::SHARED_VARIBALE_MAX_SIZE);
+                                    break;
+                            }
+                        }
+                    }
                     ImGui::TreePop();
                 }
             }

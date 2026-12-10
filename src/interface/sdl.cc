@@ -50,6 +50,7 @@ int SDLBackend::Initialize() {
     ImGui_ImplSDL2_InitForSDLRenderer(SDLBackend::SDLWindowPtr, SDLBackend::SDLRendererPtr);
     ImGui_ImplSDLRenderer2_Init(SDLBackend::SDLRendererPtr);
 
+    CoilpackImGui::Initialize();
     return 0;
 }
 

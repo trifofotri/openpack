@@ -18,4 +18,5 @@ namespace ScriptManager {
     
     int InstallScript(const std::string& path);
     void UpdateCommonSharedVariables();
+    void UpdateCommonSharedVariablesValues(std::vector<void*>* values);
 }
