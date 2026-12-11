@@ -164,30 +164,50 @@ int InputCommon::PollKeyEvents() {
     return 0;
 }
 
-static WORD ToScan(const std::string &k) {
+// https://learn.microsoft.com/en-us/windows/win32/inputdev/about-keyboard-input
+static void SendKey(const std::string &k, bool up) {
     auto it = InputCommon::KeyList.find(k);
-    if (it == InputCommon::KeyList.end()) return 0;
-    return (WORD)MapVirtualKeyEx(it->second.kWindows, MAPVK_VK_TO_VSC, GetKeyboardLayout(0));
+    if (it == InputCommon::KeyList.end()) return;
+
+    int lk = it->second.kLinux;
+    WORD sc = (WORD)it->second.kWindows;
+    INPUT in = {};
+
+    if (lk >= 272 && lk <= 276) {               // mouse buttons
+        in.type = INPUT_MOUSE;
+        switch (lk) {
+            case 272:
+                in.mi.dwFlags = up ? MOUSEEVENTF_LEFTUP : MOUSEEVENTF_LEFTDOWN;
+                break;
+            case 273:
+                in.mi.dwFlags = up ? MOUSEEVENTF_RIGHTUP : MOUSEEVENTF_RIGHTDOWN;
+                break;
+            case 274:
+                in.mi.dwFlags = up ? MOUSEEVENTF_MIDDLEUP : MOUSEEVENTF_MIDDLEDOWN;
+                break;
+            default:
+                in.mi.dwFlags = up ? MOUSEEVENTF_XUP : MOUSEEVENTF_XDOWN;
+                in.mi.mouseData = (lk == 275) ? XBUTTON1 : XBUTTON2;
+        }
+        SendInput(1, &in, sizeof(INPUT));
+        return;
+    }
+
+    if (sc == 0x0) return;
+
+    in.type = INPUT_KEYBOARD;
+    in.ki.wScan = sc & 0xFF;
+    in.ki.dwFlags = KEYEVENTF_SCANCODE;
+    if ((sc & 0xFF00) == 0xE000) in.ki.dwFlags |= KEYEVENTF_EXTENDEDKEY;
+    if (up) in.ki.dwFlags |= KEYEVENTF_KEYUP;
+
+    SendInput(1, &in, sizeof(INPUT));
 }
 
 void InputCommon::HoldKey(const std::string &k) {
-    WORD sc = ToScan(k);
-    if (!sc) return;
-
-    INPUT in = {};
-    in.type = INPUT_KEYBOARD;
-    in.ki.wScan = sc;
-    in.ki.dwFlags = KEYEVENTF_SCANCODE;
-    SendInput(1, &in, sizeof(INPUT));
+    SendKey(k, false);
 }
 
 void InputCommon::ReleaseKey(const std::string &k) {
-    WORD sc = ToScan(k);
-    if (!sc) return;
-
-    INPUT in = {};
-    in.type = INPUT_KEYBOARD;
-    in.ki.wScan = sc;
-    in.ki.dwFlags = KEYEVENTF_SCANCODE | KEYEVENTF_KEYUP;
-    SendInput(1, &in, sizeof(INPUT));
+    SendKey(k, true);
 }
