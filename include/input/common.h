@@ -36,6 +36,7 @@ namespace InputCommon {
     struct CommonKey {
         unsigned int kLinux;
         unsigned int kWindows;
+        unsigned int kWindowsScan;
     };
     extern std::unordered_map<std::string, CommonKey> KeyList;
 

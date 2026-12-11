@@ -170,7 +170,7 @@ static void SendKey(const std::string &k, bool up) {
     if (it == InputCommon::KeyList.end()) return;
 
     int lk = it->second.kLinux;
-    WORD sc = (WORD)it->second.kWindows;
+    WORD sc = (WORD)it->second.kWindowsScan;
     INPUT in = {};
 
     if (lk >= 272 && lk <= 276) {               // mouse buttons
