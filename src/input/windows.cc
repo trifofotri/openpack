@@ -164,28 +164,30 @@ int InputCommon::PollKeyEvents() {
     return 0;
 }
 
-void InputCommon::HoldKey(const std::string &k) {
-    INPUT inputs[1] = {0};
-    std::memset(inputs, 0, sizeof(inputs));
-    inputs[0].type = INPUT_KEYBOARD;
-    inputs[0].ki.wVk = InputCommon::KeyList[k].kWindows;
+static WORD ToScan(const std::string &k) {
+    auto it = InputCommon::KeyList.find(k);
+    if (it == InputCommon::KeyList.end()) return 0;
+    return (WORD)MapVirtualKeyEx(it->second.kWindows, MAPVK_VK_TO_VSC, GetKeyboardLayout(0));
+}
 
-    UINT uSent = SendInput(ARRAYSIZE(inputs), inputs, sizeof(INPUT));
-    if (uSent != ARRAYSIZE(inputs)) {
-        spdlog::error("Windows input backend: SendInput() failed: 0x%x\n", HRESULT_FROM_WIN32(GetLastError()));
-    } 
+void InputCommon::HoldKey(const std::string &k) {
+    WORD sc = ToScan(k);
+    if (!sc) return;
+
+    INPUT in = {};
+    in.type = INPUT_KEYBOARD;
+    in.ki.wScan = sc;
+    in.ki.dwFlags = KEYEVENTF_SCANCODE;
+    SendInput(1, &in, sizeof(INPUT));
 }
 
 void InputCommon::ReleaseKey(const std::string &k) {
-    INPUT inputs[1] = {0};
-    std::memset(inputs, 0, sizeof(inputs));
+    WORD sc = ToScan(k);
+    if (!sc) return;
 
-    inputs[0].type = INPUT_KEYBOARD;
-    inputs[0].ki.wVk = InputCommon::KeyList[k].kWindows;
-    inputs[0].ki.dwFlags = KEYEVENTF_KEYUP;
-
-    UINT uSent = SendInput(ARRAYSIZE(inputs), inputs, sizeof(INPUT));
-    if (uSent != ARRAYSIZE(inputs)) {
-        spdlog::error("Windows input backend: SendInput() failed: 0x%x\n", HRESULT_FROM_WIN32(GetLastError()));
-    } 
+    INPUT in = {};
+    in.type = INPUT_KEYBOARD;
+    in.ki.wScan = sc;
+    in.ki.dwFlags = KEYEVENTF_SCANCODE | KEYEVENTF_KEYUP;
+    SendInput(1, &in, sizeof(INPUT));
 }
