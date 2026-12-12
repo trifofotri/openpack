@@ -1,6 +1,7 @@
 #include <config/config.h>
 
 int OPConfig::GlobalScriptDebounceMS = 2000;
+bool OPConfig::MultiThreadedScripts = false;
 std::vector<unsigned int> OPConfig::KillSwitchBinds;
 
     // linux only

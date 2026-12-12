@@ -68,19 +68,20 @@ void InputCommon::MainLoop() {
         for (auto& s : ScriptManager::LoadedScripts) {
             if (s->binds.empty()) continue; // prevents everything from breaking
 
-            if (!s->running && !OP::globalDebounce && s->debounce && now - s->lastTriggerTime >= s->debounceTimeMS) {
+            if (!OP::globalDebounce && s->debounce && now - s->lastTriggerTime >= s->debounceTimeMS) {
                 s->debounce = false;
             }
         
-            if (allBindsAreHeld(&s->binds) && !Binding && !OP::globalDebounce && !s->debounce && !s->running) {
+            if (allBindsAreHeld(&s->binds) && !Binding && !OP::globalDebounce && !s->debounce && (OPConfig::MultiThreadedScripts || !s->running)) {
                 spdlog::info("Triggering script: {}", s->name);
-                s->running = true; // hack i think
-                std::thread st(&Script::Run, s.get());
-                st.detach();
-                OP::globalLastTriggerTime = now;
-                s->lastTriggerTime = now;
-                OP::globalDebounce = true;
-                s->debounce = true;
+                s->running = true;
+                s->lastTriggerTime = OP::globalLastTriggerTime = now;
+                s->debounce = OP::globalDebounce = true;
+
+                std::thread([&s] {
+                    s->Run();
+                    s->running = false;
+                }).detach();
             }
         }
     }

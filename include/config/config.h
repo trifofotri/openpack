@@ -4,6 +4,7 @@
 
 namespace OPConfig {
     extern int GlobalScriptDebounceMS;
+    extern bool MultiThreadedScripts;
     extern std::vector<unsigned int> KillSwitchBinds;
 
     // linux only stuff

@@ -170,6 +170,21 @@ void CoilpackImGui::DrawFrame() {
                     ImGui::Spacing();
                 }
                 ImGui::EndChild();
+
+                if (ImGui::BeginChild("##ScriptSettingsMultiThreadedScripts", ImVec2(0, 0), ImGuiChildFlags_Borders | ImGuiChildFlags_AutoResizeY | ImGuiChildFlags_AlwaysUseWindowPadding)) {
+                    ImGui::SeparatorText("Multi-threaded scripts");
+
+                    ImGui::SetNextItemWidth(120.0f);
+                    ImGui::Checkbox("Enabled", &OPConfig::MultiThreadedScripts);
+
+                    ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
+                    ImGui::TextWrapped("Spawns a new thread for the scripts each time they're triggered.");
+                    ImGui::PopStyleColor();
+
+                    ImGui::TextColored(ImVec4(0.196, 0.450, 0.611, 1), "Tip: Use debounces.");
+                    ImGui::Spacing();
+                }
+                ImGui::EndChild();
                 
             }
             
