@@ -14,6 +14,7 @@ namespace OPConfig {
 
     // stuff that's windows-only
 #ifdef _WIN32
-
+    extern bool SetForegroundWindowToRoblox;
+    extern bool SetForegroundWindowBack;
 #endif
 }

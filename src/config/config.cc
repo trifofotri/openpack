@@ -11,5 +11,6 @@ std::vector<unsigned int> OPConfig::KillSwitchBinds;
 
     // stuff that's windows-only
 #ifdef _WIN32
-
+    bool OPConfig::SetForegroundWindowToRoblox = false;
+    bool OPConfig::SetForegroundWindowBack = false;
 #endif

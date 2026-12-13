@@ -250,6 +250,24 @@ void CoilpackImGui::DrawFrame() {
                 }
                 ImGui::EndChild();
 #endif
+
+#ifdef _WIN32
+            if (ImGui::BeginChild("##OPSettingsSetForegroundWindow", ImVec2(0, 0), ImGuiChildFlags_Borders | ImGuiChildFlags_AutoResizeY | ImGuiChildFlags_AlwaysUseWindowPadding)) {
+                ImGui::SeparatorText("Set foreground window");
+                ImGui::SetNextItemWidth(120.0f);
+
+                ImGui::Checkbox("Set foreground window to roblox", &OPConfig::SetForegroundWindowToRoblox);
+                
+                if (OPConfig::SetForegroundWindowToRoblox)
+                    ImGui::Checkbox("Set foreground window back", &OPConfig::SetForegroundWindowBack);
+
+                ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
+                ImGui::TextWrapped("\"Set foreground window to roblox\" sets the foreground window to roblox when a macro is triggered, \"Set foreground window back\" sets the foreground window back to the old one when the script finishes running.");
+                ImGui::TextColored(ImVec4(0.196, 0.450, 0.611, 1), "Windows only!");
+                ImGui::PopStyleColor();
+            }
+            ImGui::EndChild();
+#endif
             }
             
             ImGui::EndTabItem();

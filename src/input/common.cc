@@ -1,5 +1,6 @@
 #include <input/common.h>
 #include <script/script_manager.h>
+#include <roblox/roblox.h>
 #include <config/config.h>
 #include <openpack.h>
 
@@ -78,6 +79,9 @@ void InputCommon::MainLoop() {
                 s->lastTriggerTime = OP::globalLastTriggerTime = now;
                 s->debounce = OP::globalDebounce = true;
 
+#ifdef _WIN32
+                if (OPConfig::SetForegroundWindowToRoblox) OPRoblox::FocusRobloxWindow();
+#endif
                 std::thread([&s] {
                     s->Run();
                     s->running = false;

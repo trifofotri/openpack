@@ -44,13 +44,14 @@ add_executable(openpack
     src/script/api.cc
     src/config/config.cc
     src/script/script.cc
+    src/roblox/roblox.cc
 )
 
 if(LINUX)
     target_sources(openpack PRIVATE src/input/linux.cc)
     target_link_libraries(openpack PRIVATE Libinput::Libinput udev)
 elseif(WIN32)
-    target_sources(openpack PRIVATE src/input/windows.cc res/app.rc)
+    target_sources(openpack PRIVATE src/input/windows.cc src/roblox/windows.cc res/app.rc)
     target_link_libraries(openpack PRIVATE SDL2::SDL2main)
 endif()
 
