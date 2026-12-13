@@ -26,7 +26,7 @@ target_link_libraries(imgui PUBLIC SDL2::SDL2)
 
 add_subdirectory(vendor/lua-5.5.1)
 
-add_library(nfd vendor/nfd/src/nfd_common.c)
+add_library(nfd STATIC vendor/nfd/src/nfd_common.c)
 if(LINUX)
     target_sources(nfd PRIVATE vendor/nfd/src/nfd_gtk.c)
     target_include_directories(nfd PRIVATE ${GTK_INCLUDE_DIR})
