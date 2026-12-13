@@ -11,15 +11,11 @@ bool OP::globalDebounce = false;
 unsigned long long OP::globalLastTriggerTime = 0;
 
 int main(int argc, char** argv) {
-    spdlog::info("Welcome to openpack!");
+    spdlog::info("OP: Welcome to openpack!");
 
     ScriptManager::InstallScript("scripts/main.lua");
     ScriptManager::InstallScript("scripts/main2.lua");
     ScriptManager::InstallScript("scripts/main3.lua");
-
-    InputCommon::HoldKey("W");
-    std::this_thread::sleep_for(std::chrono::milliseconds(7000));
-    InputCommon::ReleaseKey("W");
 
     InputCommon::Looping = true;
     InputCommon::MainLoopThread = std::thread(InputCommon::MainLoop);

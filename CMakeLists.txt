@@ -6,6 +6,9 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 find_package(SDL2 REQUIRED)
 if(LINUX)
     find_package(Libinput REQUIRED)
+
+    find_package(PkgConfig REQUIRED) 
+    pkg_check_modules(GTK REQUIRED IMPORTED_TARGET gtk+-3.0) # needed for native file dialog
 endif()
 
 add_subdirectory(vendor/spdlog)
@@ -22,6 +25,15 @@ add_library(imgui
 target_link_libraries(imgui PUBLIC SDL2::SDL2)
 
 add_subdirectory(vendor/lua-5.5.1)
+
+add_library(nfd vendor/nfd/src/nfd_common.c)
+if(LINUX)
+    target_sources(nfd PRIVATE vendor/nfd/src/nfd_gtk.c)
+elseif(WIN32)
+    target_sources(nfd PRIVATE vendor/nfd/src/nfd_win.cpp)
+endif()
+target_include_directories(nfd PRIVATE ${GTK_INCLUDE_DIR})
+target_link_libraries(nfd PkgConfig::GTK)
 
 add_executable(openpack
     src/openpack.cc
@@ -42,7 +54,7 @@ elseif(WIN32)
     target_link_libraries(openpack PRIVATE SDL2::SDL2main)
 endif()
 
-include_directories(openpack include/ vendor/spdlog/include vendor/imgui vendor/lua-5.5.1/src)
+include_directories(openpack include/ vendor/spdlog/include vendor/imgui vendor/lua-5.5.1/src vendor/nfd/src/include)
 target_link_libraries(openpack PRIVATE
-    spdlog::spdlog SDL2::SDL2 imgui lua::lib
+    spdlog::spdlog SDL2::SDL2 imgui lua::lib nfd
 )

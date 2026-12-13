@@ -1,3 +1,4 @@
+#include <algorithm>
 #include <script/script_manager.h>
 #include <script/script.h>
 #include <script/api.h>
@@ -54,6 +55,14 @@ int ScriptManager::InstallScript(const std::string &path) {
     lua_getfield(L, -1, "name");
     const char* name = lua_tostring(L, -1);
 
+    for (auto& si : ScriptManager::LoadedScripts) {
+        if (std::strcmp(name, si->name.c_str()) == 0) {
+            spdlog::error("ScriptManager: A script with the name \"{}\" is already installed, openpack cannot have 2 scripts with the same name.", name);
+            lua_close(L);
+            return -4;
+        }
+    }
+
     lua_getglobal(L, "metadata");
     lua_getfield(L, -1, "description");
     const char* description = lua_tostring(L, -1);
@@ -77,7 +86,7 @@ int ScriptManager::InstallScript(const std::string &path) {
 
     lua_close(L);
 
-    spdlog::info("OPApi: \"{}\" by {} installed successfully", s->name, s->author);
+    spdlog::info("ScriptManager: \"{}\" by {} installed successfully", s->name, s->author);
 
     ScriptManager::LoadedScripts.push_back(std::move(s));
     ScriptManager::UpdateCommonSharedVariables();
@@ -85,6 +94,7 @@ int ScriptManager::InstallScript(const std::string &path) {
 }
 
 void ScriptManager::UpdateCommonSharedVariables() {
+    ScriptManager::CommonSharedVariables.clear();
     for (auto& s : ScriptManager::LoadedScripts) {
         for (auto& v : s->shared_variables) {
             bool found = false;
@@ -103,4 +113,22 @@ void ScriptManager::UpdateCommonSharedVariables() {
             }
         }
     }
+    spdlog::info("ScrptManager: Common shared variables updated.");
+}
+
+void ScriptManager::UninstallScript(const Script* s) {
+    std::string scriptName(s->name);
+    auto it = std::find_if(LoadedScripts.begin(), LoadedScripts.end(),
+        [s](const std::unique_ptr<Script>& p) {
+            return p.get() == s;
+    });
+
+    if (it == LoadedScripts.end()) {
+        spdlog::error("ScriptManager: Called ScriptManager::UninstallScript() with an invalid script. (\"{}\")", scriptName);
+        return;
+    }
+
+    LoadedScripts.erase(it);
+    spdlog::info("ScriptManager: Uninstalled script \"{}\" successfully.", scriptName);
+    UpdateCommonSharedVariables();
 }

@@ -6,12 +6,15 @@
 
 #include <spdlog/spdlog.h>
 #include <imgui.h>
+#include <nfd.h>
 
 #include <algorithm>
 #include <string>
 #include <unordered_map>
 #include <vector>
 
+static Script* toUninstall = nullptr;
+static nfdchar_t *outPath = NULL;
 static std::unordered_map<void*, void*> commonSharedVariablesPreview;
 static void h_ImGuiInputSharedVariables(const std::string& n, int t, void* v) {
     switch (t) {
@@ -40,7 +43,19 @@ void CoilpackImGui::DrawFrame() {
         if (ImGui::BeginTabItem("Main")) {
             ImGui::Text("openpack");
             ImGui::Separator();
-            ImGui::Button("Install script");
+            if (ImGui::Button("Install script")) {
+                nfdresult_t result = NFD_OpenDialog( NULL, NULL, &outPath );
+        
+                if (result == NFD_OKAY) {
+                    spdlog::info("NFD: Got path: {}", outPath);
+                    ScriptManager::InstallScript(outPath);
+                    free(outPath);
+                } else if (result == NFD_CANCEL) {
+                    spdlog::info("NFD: User pressed cancel");
+                } else {
+                    spdlog::info("NFD: Error: {}", NFD_GetError());
+                }
+            }
             ImGui::Separator();
 
             if (ImGui::BeginChild("##InstalledScripts")) {
@@ -52,7 +67,9 @@ void CoilpackImGui::DrawFrame() {
                         const char* uninstallButtonlabel = "Uninstall";
                         float buttonWidth = ImGui::CalcTextSize(uninstallButtonlabel).x + ImGui::GetStyle().FramePadding.x * 2.0f;
                         ImGui::SetCursorPosX(ImGui::GetCursorPosX() + ImGui::GetContentRegionAvail().x - buttonWidth);
-                        ImGui::Button(uninstallButtonlabel);
+                        if (ImGui::Button(uninstallButtonlabel)) {
+                            toUninstall = s.get();
+                        }
                         ImGui::Separator();
                         ImGui::TextWrapped("%s", s->description.c_str());
                         ImGui::SameLine();
@@ -88,6 +105,15 @@ void CoilpackImGui::DrawFrame() {
 
                     }
                     ImGui::EndChild();
+                }
+                if (toUninstall) {
+                    // don't leave the input code pointing at a deleted script's binds
+                    if (InputCommon::currentlyBindingBinds == &toUninstall->binds) {
+                        InputCommon::Binding = false;
+                        InputCommon::currentlyBindingBinds = nullptr;
+                    }
+                    ScriptManager::UninstallScript(toUninstall);
+                    toUninstall = nullptr;
                 }
             }
             ImGui::EndChild();
