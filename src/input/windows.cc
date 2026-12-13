@@ -195,11 +195,12 @@ static void SendKey(const std::string &k, bool up) {
 
     if (sc == 0x0) return;
 
-    BYTE vk = (BYTE)(sc & 0xFF);
-    DWORD flags = 0;
+    BYTE vk = (BYTE)it->second.kWindows;
+    BYTE scan = (BYTE)(sc & 0xFF);
+    DWORD flags = KEYEVENTF_SCANCODE;
     if ((sc & 0xFF00) == 0xE000) flags |= KEYEVENTF_EXTENDEDKEY;
     if (up) flags |= KEYEVENTF_KEYUP;
-    keybd_event(vk, (BYTE)(sc & 0xFF), flags, 0);
+    keybd_event(vk, scan, flags, 0);
 }
 
 void InputCommon::HoldKey(const std::string &k) {
