@@ -29,11 +29,11 @@ add_subdirectory(vendor/lua-5.5.1)
 add_library(nfd vendor/nfd/src/nfd_common.c)
 if(LINUX)
     target_sources(nfd PRIVATE vendor/nfd/src/nfd_gtk.c)
+    target_include_directories(nfd PRIVATE ${GTK_INCLUDE_DIR})
+    target_link_libraries(nfd PkgConfig::GTK)
 elseif(WIN32)
     target_sources(nfd PRIVATE vendor/nfd/src/nfd_win.cpp)
 endif()
-target_include_directories(nfd PRIVATE ${GTK_INCLUDE_DIR})
-target_link_libraries(nfd PkgConfig::GTK)
 
 add_executable(openpack
     src/openpack.cc
