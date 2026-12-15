@@ -15,5 +15,6 @@ namespace OPRoblox {
 
     void UpdateClientPIDsLoop();
     void FocusRobloxWindow();
+    void FocusOriginalWindow();
 #endif
 }

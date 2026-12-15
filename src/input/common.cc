@@ -85,6 +85,9 @@ void InputCommon::MainLoop() {
                 std::thread([&s] {
                     s->Run();
                     s->running = false;
+#ifdef _WIN32
+                    if (OPConfig::SetForegroundWindowBack) OPRoblox::FocusOriginalWindow();
+#endif
                 }).detach();
             }
         }

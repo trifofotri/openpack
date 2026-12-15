@@ -6,6 +6,8 @@
 std::vector<DWORD> OPRoblox::ClientPIDs;
 std::mutex OPRoblox::ClientPIDsMutex;
 
+static HWND OldWindowHWND;
+
 static HWND FindWindowByPID(DWORD pid) {
     HWND hwnd = nullptr;
     while ((hwnd = FindWindowExW(nullptr, hwnd, nullptr, nullptr))) {
@@ -47,27 +49,46 @@ void OPRoblox::UpdateClientPIDsLoop() {
     }
 }
 
-void OPRoblox::FocusRobloxWindow() {
-    DWORD pid = 0;
-    {
-        std::lock_guard<std::mutex> lock(ClientPIDsMutex);
-        if (ClientPIDs.empty()) return;
-        pid = ClientPIDs[0];
-    }
-
-    HWND RobloxWindow = FindWindowByPID(pid);
-    if (!RobloxWindow) return;
-    if (IsIconic(RobloxWindow)) {
-        ShowWindow(RobloxWindow, SW_RESTORE);
-    }
+static void FocusWindow(HWND window) {
+    if (!window || !IsWindow(window)) return;
+    if (IsIconic(window)) ShowWindow(window, SW_RESTORE);
 
     DWORD self = GetCurrentThreadId();
     HWND current = GetForegroundWindow();
     DWORD other = current ? GetWindowThreadProcessId(current, nullptr) : 0;
     bool attached = other && other != self && AttachThreadInput(self, other, TRUE);
- 
-    BringWindowToTop(RobloxWindow);
-    SetForegroundWindow(RobloxWindow);
- 
+
+    BringWindowToTop(window);
+    SetForegroundWindow(window);
+
     if (attached) AttachThreadInput(self, other, FALSE);
+}
+
+void OPRoblox::FocusRobloxWindow() {
+    std::vector<DWORD> pids;
+    {
+        std::lock_guard<std::mutex> lock(ClientPIDsMutex);
+        pids = ClientPIDs;
+    }
+
+    HWND roblox = nullptr;
+    for (DWORD pid : pids) {
+        roblox = FindWindowByPID(pid);
+        if (roblox) {
+            break;
+        }
+    }
+    if (!roblox) return;
+
+    HWND current = GetForegroundWindow();
+    if (current == roblox) return;
+
+    OldWindowHWND = current;
+    FocusWindow(roblox);
+}
+
+void OPRoblox::FocusOriginalWindow() {
+    HWND old = OldWindowHWND;
+    OldWindowHWND = nullptr;
+    FocusWindow(old);
 }
