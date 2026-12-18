@@ -1,3 +1,4 @@
+#include "script/script.h"
 #include <interface/imgui.h>
 #include <script/script_manager.h>
 #include <input/common.h>
@@ -6,6 +7,7 @@
 
 #include <spdlog/spdlog.h>
 #include <imgui.h>
+#include <imgui_internal.h>
 #include <nfd.h>
 
 #include <algorithm>
@@ -14,6 +16,7 @@
 #include <vector>
 
 static Script* toUninstall = nullptr;
+static Script* toReload = nullptr;
 static nfdchar_t *outPath = NULL;
 static std::unordered_map<void*, void*> commonSharedVariablesPreview;
 static void h_ImGuiInputSharedVariables(const std::string& n, int t, void* v) {
@@ -36,6 +39,35 @@ static void h_ImGuiInputSharedVariables(const std::string& n, int t, void* v) {
     }
 }
 
+static void _UninstallScript() {
+    // don't leave the input code pointing at a deleted script's binds
+    if (InputCommon::currentlyBindingBinds == &toUninstall->binds) {
+        InputCommon::Binding = false;
+        InputCommon::currentlyBindingBinds = nullptr;
+    }
+    ScriptManager::UninstallScript(toUninstall);
+    toUninstall = nullptr;
+}
+
+static void _ReloadScript() {
+    std::string p(toReload->path);
+    auto& scripts = ScriptManager::LoadedScripts;
+    auto it = std::find_if(scripts.begin(), scripts.end(), [&](const std::unique_ptr<Script>& sp) { return sp.get() == toReload; });
+    if (it == scripts.end()) {
+        spdlog::error("ScriptManager: Failed to find script {} in ScriptManager::LoadedScripts, not reloading.", fmt::ptr(toReload));
+    } else {
+        const auto index = std::distance(scripts.begin(), it);
+        toUninstall = toReload;
+        _UninstallScript();
+        if (ScriptManager::InstallScript(p) < 0) {
+            spdlog::error("ScriptManager: Failed to reload script: \"{}\".", p);
+        } else {
+            std::rotate(scripts.begin() + index, scripts.end() - 1, scripts.end());
+        }
+    }
+    toReload = nullptr;
+}
+
 void CoilpackImGui::Initialize() {}
 
 void CoilpackImGui::DrawFrame() {
@@ -56,6 +88,13 @@ void CoilpackImGui::DrawFrame() {
                     spdlog::info("NFD: Error: {}", NFD_GetError());
                 }
             }
+            ImGui::SameLine(118);
+            if (ImGui::Button("Reload all")) {
+                for (auto& s : ScriptManager::LoadedScripts) {
+                    toReload = s.get();
+                    _ReloadScript();
+                }
+            }
             ImGui::Separator();
 
             if (ImGui::BeginChild("##InstalledScripts")) {
@@ -63,13 +102,6 @@ void CoilpackImGui::DrawFrame() {
                     unsigned long long i = std::find(ScriptManager::LoadedScripts.begin(), ScriptManager::LoadedScripts.end(), s) - ScriptManager::LoadedScripts.begin();
                     if (ImGui::BeginChild(std::string("##Script" + std::to_string(i)).c_str(), ImVec2(0, 0), ImGuiChildFlags_Borders | ImGuiChildFlags_AutoResizeY)) {
                         ImGui::TextWrapped("%s", s->name.c_str());
-                        ImGui::SameLine();
-                        const char* uninstallButtonlabel = "Uninstall";
-                        float buttonWidth = ImGui::CalcTextSize(uninstallButtonlabel).x + ImGui::GetStyle().FramePadding.x * 2.0f;
-                        ImGui::SetCursorPosX(ImGui::GetCursorPosX() + ImGui::GetContentRegionAvail().x - buttonWidth);
-                        if (ImGui::Button(uninstallButtonlabel)) {
-                            toUninstall = s.get();
-                        }
                         ImGui::Separator();
                         ImGui::TextWrapped("%s", s->description.c_str());
                         ImGui::SameLine();
@@ -80,6 +112,10 @@ void CoilpackImGui::DrawFrame() {
                         ImGui::Separator();
                         if (ImGui::Button("Bind")) {
                             InputCommon::Bind(&s->binds);
+                        }
+                        ImGui::SameLine();
+                        if (ImGui::Button("Unbind")) {
+                            s->binds.clear();
                         }
                         ImGui::SameLine();
                         
@@ -103,18 +139,20 @@ void CoilpackImGui::DrawFrame() {
                             ImGui::TreePop();
                         }
 
+                        ImGui::Separator();
+                        if (ImGui::Button("Reload", ImVec2(80.0f, 20.0f))) {
+                            toReload = s.get();
+                        }
+                        ImGui::SameLine(94.0f);
+                        if (ImGui::Button("Uninstall", ImVec2(80.0f, 20.0f))) {
+                            toUninstall = s.get();
+                        }
+                        ImGui::SameLine();
                     }
                     ImGui::EndChild();
                 }
-                if (toUninstall) {
-                    // don't leave the input code pointing at a deleted script's binds
-                    if (InputCommon::currentlyBindingBinds == &toUninstall->binds) {
-                        InputCommon::Binding = false;
-                        InputCommon::currentlyBindingBinds = nullptr;
-                    }
-                    ScriptManager::UninstallScript(toUninstall);
-                    toUninstall = nullptr;
-                }
+                if (toUninstall) _UninstallScript();
+                if (toReload) _ReloadScript();
             }
             ImGui::EndChild();
             ImGui::EndTabItem();

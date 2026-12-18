@@ -105,6 +105,7 @@ void InputCommon::Bind(std::vector<unsigned int>* binds) {
 // https://github.com/torvalds/linux/blob/master/include/uapi/linux/input-event-codes.h
 std::unordered_map<std::string, InputCommon::CommonKey> InputCommon::KeyList = {
     //-- key str -- linux code -- windows VK -- windows scancode
+    {"idk",         {0,             0x00,        0x00}},
     {"1",           {2,             0x31,        0x02}},
     {"2",           {3,             0x32,        0x03}},
     {"3",           {4,             0x33,        0x04}},
