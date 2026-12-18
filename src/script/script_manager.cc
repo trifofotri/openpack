@@ -113,7 +113,7 @@ void ScriptManager::UpdateCommonSharedVariables() {
             }
         }
     }
-    spdlog::info("ScrptManager: Common shared variables updated.");
+    spdlog::info("ScriptManager: Common shared variables updated.");
 }
 
 void ScriptManager::UninstallScript(const Script* s) {
