@@ -45,4 +45,5 @@ namespace InputCommon {
 
     void HoldKey(const std::string& k);
     void ReleaseKey(const std::string& k);
+    void MoveMouse(int rx, int ry);
 }

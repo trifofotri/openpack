@@ -29,6 +29,13 @@ int OPApi::releaseKey(lua_State* L) {
     return 0;
 }
 
+int OPApi::moveMouse(lua_State* L) {
+    int rx = lua_tointeger(L, 1);
+    int ry = lua_tointeger(L, 2);
+    InputCommon::MoveMouse(rx, ry);
+    return 0;
+}
+
 void l_pushtablestring(lua_State* L , char* key , char* value) {
     lua_pushstring(L, key);
     lua_pushstring(L, value);
@@ -47,6 +54,9 @@ void OPApi::Register(lua_State* L) {
 
     lua_pushcfunction(L, OPApi::releaseKey);
     lua_setglobal(L, "releaseKey");
+
+    lua_pushcfunction(L, OPApi::moveMouse);
+    lua_setglobal(L, "moveMouse");
 
     lua_newtable(L);
     lua_pushinteger(L, TYPE_INT);

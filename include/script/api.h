@@ -12,7 +12,8 @@ namespace OPApi {
     int sleep(lua_State* L);
     int holdKey(lua_State* L);
     int releaseKey(lua_State* L);
-
+    int moveMouse(lua_State* L);
+    
     enum globalType { TYPE_INT = 0, TYPE_FLOAT = 1, TYPE_STRING = 2 };
     static const size_t SHARED_VARIBALE_MAX_SIZE = 64;
 }

@@ -159,7 +159,8 @@ static void uinputEmit(int fd, int type, int code, int val) {
    ie.time.tv_sec = 0;
    ie.time.tv_usec = 0;
 
-   write(fd, &ie, sizeof(ie));
+    if (write(fd, &ie, sizeof(ie)) != sizeof(ie))
+        spdlog::error("uinput write failed: {}", strerror(errno));
 }
 
 void InputCommon::HoldKey(const std::string &k) {
@@ -169,5 +170,11 @@ void InputCommon::HoldKey(const std::string &k) {
 
 void InputCommon::ReleaseKey(const std::string &k) {
     uinputEmit(uinput_fd, EV_KEY, InputCommon::KeyList[k].kLinux, 0);
+    uinputEmit(uinput_fd, EV_SYN, SYN_REPORT, 0);
+}
+
+void InputCommon::MoveMouse(int rx, int ry) {
+    uinputEmit(uinput_fd, EV_REL, REL_X, rx);
+    uinputEmit(uinput_fd, EV_REL, REL_Y, ry);
     uinputEmit(uinput_fd, EV_SYN, SYN_REPORT, 0);
 }

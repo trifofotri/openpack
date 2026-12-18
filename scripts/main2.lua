@@ -9,7 +9,6 @@ shared = {
 }
 
 function start()
-    print("hello2 before sleep")
-    sleep(2000)
-    print("hello2 after sleep")
+    moveMouse(5, 5)
+    print("moved")
 end

@@ -211,3 +211,13 @@ void InputCommon::HoldKey(const std::string &k) {
 void InputCommon::ReleaseKey(const std::string &k) {
     SendKey(k, true);
 }
+
+void InputCommon::MoveMouse(int rx, int ry) {
+    INPUT input = {0};
+	input.type = INPUT_MOUSE;
+	input.mi.dx = rx;
+	input.mi.dy = ry;
+	input.mi.dwFlags = MOUSEEVENTF_MOVE;
+
+	SendInput(1, &input, sizeof(INPUT));
+}
