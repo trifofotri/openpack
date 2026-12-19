@@ -259,7 +259,10 @@ void CoilpackImGui::DrawFrame() {
                         InputCommon::Bind(&OPConfig::KillSwitchBinds);
                     }
                     ImGui::SameLine();
-
+                    if (ImGui::Button("Unbind")) {
+                        OPConfig::KillSwitchBinds.clear();
+                    }
+                    ImGui::SameLine();
                     if (InputCommon::Binding && &OPConfig::KillSwitchBinds == InputCommon::currentlyBindingBinds) {
                         ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.113f, 0.517f, 0.729f, 1.0f));
                         ImGui::TextWrapped("Press any key to bind...");
