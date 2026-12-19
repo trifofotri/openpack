@@ -3,6 +3,7 @@
 #include <vector>
 
 namespace OPConfig {
+    static const char* ConfigFilePath = "saved.json";
     extern int GlobalScriptDebounceMS;
     extern bool MultiThreadedScripts;
     extern std::vector<unsigned int> KillSwitchBinds;
@@ -17,4 +18,7 @@ namespace OPConfig {
     extern bool SetForegroundWindowToRoblox;
     extern bool SetForegroundWindowBack;
 #endif
+
+    void SaveToFile();
+    void LoadFromFile();
 }

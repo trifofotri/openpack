@@ -1,4 +1,3 @@
-#include "script/script.h"
 #include <interface/imgui.h>
 #include <script/script_manager.h>
 #include <input/common.h>

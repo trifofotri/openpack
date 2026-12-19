@@ -35,6 +35,8 @@ elseif(WIN32)
     target_sources(nfd PRIVATE vendor/nfd/src/nfd_win.cpp)
 endif()
 
+add_library(cJSON STATIC vendor/cJSON/cJSON.c)
+
 add_executable(openpack
     src/openpack.cc
     src/interface/sdl.cc
@@ -55,7 +57,7 @@ elseif(WIN32)
     target_link_libraries(openpack PRIVATE SDL2::SDL2main)
 endif()
 
-include_directories(openpack include/ vendor/spdlog/include vendor/imgui vendor/lua-5.5.1/src vendor/nfd/src/include)
+include_directories(openpack include/ vendor/spdlog/include vendor/imgui vendor/lua-5.5.1/src vendor/nfd/src/include vendor/cJSON)
 target_link_libraries(openpack PRIVATE
-    spdlog::spdlog SDL2::SDL2 imgui lua::lib nfd
+    spdlog::spdlog SDL2::SDL2 imgui lua::lib nfd cJSON
 )
