@@ -289,24 +289,45 @@ void CoilpackImGui::DrawFrame() {
 #endif
 
 #ifdef _WIN32
-            if (ImGui::BeginChild("##OPSettingsSetForegroundWindow", ImVec2(0, 0), ImGuiChildFlags_Borders | ImGuiChildFlags_AutoResizeY | ImGuiChildFlags_AlwaysUseWindowPadding)) {
-                ImGui::SeparatorText("Set foreground window");
-                ImGui::SetNextItemWidth(120.0f);
+                if (ImGui::BeginChild("##OPSettingsSetForegroundWindow", ImVec2(0, 0), ImGuiChildFlags_Borders | ImGuiChildFlags_AutoResizeY | ImGuiChildFlags_AlwaysUseWindowPadding)) {
+                    ImGui::SeparatorText("Set foreground window");
+                    ImGui::SetNextItemWidth(120.0f);
 
-                ImGui::Checkbox("Set foreground window to roblox", &OPConfig::SetForegroundWindowToRoblox);
-                
-                if (OPConfig::SetForegroundWindowToRoblox)
-                    ImGui::Checkbox("Set foreground window back", &OPConfig::SetForegroundWindowBack);
+                    ImGui::Checkbox("Set foreground window to roblox", &OPConfig::SetForegroundWindowToRoblox);
+                    
+                    if (OPConfig::SetForegroundWindowToRoblox)
+                        ImGui::Checkbox("Set foreground window back", &OPConfig::SetForegroundWindowBack);
 
-                ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
-                ImGui::TextWrapped("\"Set foreground window to roblox\" sets the foreground window to roblox when a macro is triggered, \"Set foreground window back\" sets the foreground window back to the old one when the script finishes running.");
-                ImGui::TextColored(ImVec4(0.196, 0.450, 0.611, 1), "Windows only!");
-                ImGui::PopStyleColor();
-            }
-            ImGui::EndChild();
+                    ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
+                    ImGui::TextWrapped("\"Set foreground window to roblox\" sets the foreground window to roblox when a macro is triggered, \"Set foreground window back\" sets the foreground window back to the old one when the script finishes running.");
+                    ImGui::TextColored(ImVec4(0.196, 0.450, 0.611, 1), "Windows only!");
+                    ImGui::PopStyleColor();
+                }
+                ImGui::EndChild();
 #endif
-            }
+
+                if (ImGui::BeginChild("##OPSettingsConfig", ImVec2(0, 0), ImGuiChildFlags_Borders | ImGuiChildFlags_AutoResizeY | ImGuiChildFlags_AlwaysUseWindowPadding)) {
+                    ImGui::SeparatorText("Config");
+                    ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.671, 0, 0, 1));
+                    ImGui::TextWrapped("Please don't touch this, settings and binds get saved on exit and startup automatically.");
+                    ImGui::PopStyleColor();
+                    ImGui::SetNextItemWidth(120.0f);
+                    if (ImGui::Button("Save now")) {
+                        OPConfig::SaveToFile();
+                    }
+                    ImGui::SameLine();
+                    if (ImGui::Button("Load now")) {
+                        OPConfig::LoadFromFile();
+                    }
             
+                    ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
+                    ImGui::TextWrapped("Manually load and save stuff to file.");
+                    ImGui::TextWrapped("Current config file path: %s", OPConfig::ConfigFilePath);
+                    ImGui::PopStyleColor();
+                }
+                ImGui::EndChild();
+                
+            }
             ImGui::EndTabItem();
         }
         ImGui::EndTabBar();

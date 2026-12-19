@@ -120,6 +120,7 @@ void OPConfig::LoadFromFile() {
     cJSON* multi_threaded_scripts = cJSON_GetObjectItemCaseSensitive(settings, "MultiThreadedScripts");
     OPConfig::MultiThreadedScripts = cJSON_IsBool(multi_threaded_scripts) ? multi_threaded_scripts->valueint : 0;
 
+    OPConfig::KillSwitchBinds.clear();
     cJSON* killswitch_binds = cJSON_GetObjectItemCaseSensitive(settings, "KillSwitchBinds");
     for (int i = 0; i < cJSON_GetArraySize(killswitch_binds); ++i) {
         cJSON* k = cJSON_GetArrayItem(killswitch_binds, i);
@@ -133,6 +134,7 @@ void OPConfig::LoadFromFile() {
     for (int i = 0; i < cJSON_GetArraySize(scripts); ++i) {
         cJSON* s = cJSON_GetArrayItem(scripts, i);
         ScriptManager::InstallScript(s->string);
+        ScriptManager::LoadedScripts[ScriptManager::LoadedScripts.size() - 1]->binds.clear(); // for when you manually load
 
         cJSON* binds = cJSON_GetObjectItemCaseSensitive(s, "Binds");
         for (int j = 0; j < cJSON_GetArraySize(binds); ++j) {
