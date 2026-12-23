@@ -134,7 +134,7 @@ int InputCommon::PollKeyEvents() {
                 break;
             }
             case LIBINPUT_EVENT_KEYBOARD_KEY: {
-                if (libinput_device_get_id_product(dev) == 0x6776 && OPConfig::PreventRecursion) break;
+                if (OPConfig::PreventRecursion && libinput_device_get_id_product(dev) == 0x6776) break;
                 libinput_event_keyboard* kb = libinput_event_get_keyboard_event(ev);
                 bool pressed = libinput_event_keyboard_get_key_state(kb) == LIBINPUT_KEY_STATE_PRESSED;
                 PendingEvents.push_back({
@@ -148,6 +148,7 @@ int InputCommon::PollKeyEvents() {
                 break;
             }
             case LIBINPUT_EVENT_POINTER_BUTTON: {
+                if (OPConfig::PreventRecursion && libinput_device_get_id_product(dev) == 0x6776) break;
                 libinput_event_pointer* p = libinput_event_get_pointer_event(ev);
                 bool pressed = libinput_event_pointer_get_button_state(p) == LIBINPUT_BUTTON_STATE_PRESSED;
                 PendingEvents.push_back({
