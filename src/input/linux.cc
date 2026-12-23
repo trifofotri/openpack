@@ -1,4 +1,5 @@
 #include <input/common.h>
+#include <interface/sdl.h>
 
 #include <spdlog/spdlog.h>
 #include <config/config.h>
@@ -80,6 +81,22 @@ int InputCommon::Initialize() {
     ioctl(uinput_fd, UI_SET_RELBIT, REL_X);
     ioctl(uinput_fd, UI_SET_RELBIT, REL_Y);
     
+    ioctl(uinput_fd, UI_SET_EVBIT, EV_ABS);
+    ioctl(uinput_fd, UI_SET_ABSBIT, ABS_X);
+    ioctl(uinput_fd, UI_SET_ABSBIT, ABS_Y);
+
+    uinput_abs_setup absX{};
+    absX.code = ABS_X;
+    absX.absinfo.minimum = 0;
+    absX.absinfo.maximum = SDLBackend::CurrentW - 1;
+    ioctl(uinput_fd, UI_ABS_SETUP, &absX);
+
+    uinput_abs_setup absY{};
+    absY.code = ABS_Y;
+    absY.absinfo.minimum = 0;
+    absY.absinfo.maximum = SDLBackend::CurrentH - 1;
+    ioctl(uinput_fd, UI_ABS_SETUP, &absY);
+
     memset(&usetup, 0, sizeof(usetup));
     usetup.id.bustype = BUS_USB;
     usetup.id.vendor = 0x1234; /* sample vendor */
@@ -176,5 +193,11 @@ void InputCommon::ReleaseKey(const std::string &k) {
 void InputCommon::MoveMouse(int rx, int ry) {
     uinputEmit(uinput_fd, EV_REL, REL_X, rx);
     uinputEmit(uinput_fd, EV_REL, REL_Y, ry);
+    uinputEmit(uinput_fd, EV_SYN, SYN_REPORT, 0);
+}
+
+void InputCommon::MoveMouseAbs(int x, int y) {
+    uinputEmit(uinput_fd, EV_ABS, ABS_X, x);
+    uinputEmit(uinput_fd, EV_ABS, ABS_Y, y);
     uinputEmit(uinput_fd, EV_SYN, SYN_REPORT, 0);
 }

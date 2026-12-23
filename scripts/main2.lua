@@ -9,6 +9,8 @@ shared = {
 }
 
 function start()
-    moveMouse(5, 5)
+    moveMouse(-10000, -10000)
+    sleep(2000)
+    moveMouseAbs(683, 384)
     print("moved")
 end

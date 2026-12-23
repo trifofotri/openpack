@@ -2,7 +2,6 @@
 #include <interface/imgui.h>
 #include <interface/default_theme.h>
 
-#include <spdlog/spdlog.h>
 #include <imgui.h>
 #include <backends/imgui_impl_sdl2.h>
 #include <backends/imgui_impl_sdlrenderer2.h>
@@ -11,9 +10,13 @@ SDL_Window* SDLBackend::SDLWindowPtr = nullptr;
 SDL_Renderer* SDLBackend::SDLRendererPtr = nullptr;
 bool SDLBackend::SDLRunning = false;
 
+int SDLBackend::CurrentScreenIndex = 0;
+int SDLBackend::CurrentW = 0;
+int SDLBackend::CurrentH = 0;
+
 int SDLBackend::Initialize() {
     if (SDL_Init(SDL_INIT_VIDEO) < 0) {
-        spdlog::error("Couldn't initialize SDL: {}", SDL_GetError());
+        spdlog::error("SDLBackend: Couldn't initialize SDL: {}", SDL_GetError());
         return -1;
     }
 
@@ -27,17 +30,19 @@ int SDLBackend::Initialize() {
     );
 
     if (!SDLWindowPtr) {
-        spdlog::error("Couldn't create SDL window: {}", SDL_GetError());
+        spdlog::error("SDLBackend: Couldn't create SDL window: {}", SDL_GetError());
         return -2;
     }
 
     SDLRendererPtr = SDL_CreateRenderer(SDLWindowPtr, -1, SDL_RENDERER_PRESENTVSYNC);
 
     if (!SDLRendererPtr) {
-        spdlog::error("Couldn't create SDL renderer: {}", SDL_GetError());
+        spdlog::error("SDLBackend: Couldn't create SDL renderer: {}", SDL_GetError());
         return -3;
     }
     
+    SDLBackend::UpdateMonitorInfo(); // updates CurrentW and CurrentH of CurrentScreenIndex
+
     IMGUI_CHECKVERSION();
 
     ImGui::CreateContext();

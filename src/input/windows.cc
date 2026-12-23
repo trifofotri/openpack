@@ -221,3 +221,7 @@ void InputCommon::MoveMouse(int rx, int ry) {
 
 	SendInput(1, &input, sizeof(INPUT));
 }
+
+void InputCommon::MoveMouseAbs(int ax, int ay) {
+    SetCursorPos(ax, ay);
+}

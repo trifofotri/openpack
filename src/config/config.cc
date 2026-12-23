@@ -8,6 +8,7 @@
 int OPConfig::GlobalScriptDebounceMS = 2000;
 bool OPConfig::MultiThreadedScripts = false;
 std::vector<unsigned int> OPConfig::KillSwitchBinds;
+int OPConfig::MonitorIndex = 0;
 
 // linux only
 #ifdef __linux__

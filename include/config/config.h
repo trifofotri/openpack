@@ -7,6 +7,7 @@ namespace OPConfig {
     extern int GlobalScriptDebounceMS;
     extern bool MultiThreadedScripts;
     extern std::vector<unsigned int> KillSwitchBinds;
+    extern int MonitorIndex;
 
     // linux only stuff
 #ifdef __linux__

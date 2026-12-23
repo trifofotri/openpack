@@ -1,4 +1,5 @@
 #include <interface/imgui.h>
+#include <interface/sdl.h>
 #include <script/script_manager.h>
 #include <input/common.h>
 #include <config/config.h>
@@ -276,6 +277,33 @@ void CoilpackImGui::DrawFrame() {
                     ImGui::PopStyleColor();
                 }
                 ImGui::EndChild();
+
+                if (ImGui::BeginChild("##OPSettingsMonitorIndex", ImVec2(0, 0), ImGuiChildFlags_Borders | ImGuiChildFlags_AutoResizeY | ImGuiChildFlags_AlwaysUseWindowPadding)) {
+                    ImGui::SeparatorText("Monitor");
+                    ImGui::SetNextItemWidth(120.0f);
+                    
+                    ImGui::InputInt("Index", &OPConfig::MonitorIndex);
+                    ImGui::SameLine();
+                    if (ImGui::Button("Apply")) {
+                        SDLBackend::CurrentScreenIndex = OPConfig::MonitorIndex;
+                        SDLBackend::UpdateMonitorInfo();
+                    }
+
+                    ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
+                    ImGui::TextWrapped("Pick your monitor index, 0 is default, scripts might want your monitor screen resolution to do certain tasks.");
+                    ImGui::TextColored(ImVec4(0.353, 0, 1, 1), "Current global resolution: %dx%d", SDLBackend::CurrentW, SDLBackend::CurrentH);
+                    ImGui::PopStyleColor();
+#ifdef __linux__
+                    if (ImGui::TreeNode("Important Linux info, read me.")) {
+                        ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.196, 0.450, 0.611, 1));
+                        ImGui::TextWrapped("Monitor resolution is needed when creating the openpack uinput device, you might want to restart openpack if you change the index for everything to properly apply.");
+                        ImGui::PopStyleColor();
+                        ImGui::TreePop();
+                    }
+#endif
+                }
+                ImGui::EndChild();
+
 #ifdef __linux__
                 if (ImGui::BeginChild("##OPSettingsPreventRecursion", ImVec2(0, 0), ImGuiChildFlags_Borders | ImGuiChildFlags_AutoResizeY | ImGuiChildFlags_AlwaysUseWindowPadding)) {
                     ImGui::SeparatorText("Recursion prevention");
