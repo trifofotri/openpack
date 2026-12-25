@@ -1,7 +1,9 @@
-![openpack: Yet another ROBLOX macroing utility.](res/openpack-banner.png)
+<div style="text-align: center;">
 
-# openpack
+![openpack: Yet another ROBLOX macroing utility.](res/openpack-banner2.png)
 
-Yet another ROBLOX macroing utility..
+Yet another ROBLOX macroing utility.
 
-[Getting started](getting-started.md) · [API reference](api.md) · [Keys](keys.md)
+[Building](building/index.md) · [Getting started with scripting](getting-started.md) · [API reference](api.md)
+
+</div>
