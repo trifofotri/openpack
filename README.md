@@ -2,7 +2,7 @@
 
 ***openpack***
 
-Yet another Roblox macroing utility.
+Yet another ROBLOX macroing utility.
 
 This tool is still a Work In Progress.
 
@@ -10,4 +10,27 @@ This tool is still a Work In Progress.
 
 <br>
 
-*README IS WORK IN PROGRESS TOO*
+**openpack** is an open source and cross-platform macroing utility/program mainly made for ROBLOX but really you can use it for anything.
+
+It is designed in a 'client-agnostic' way making it good for compatibility layer clients or old ROBLOX revivals.
+
+OP is ***100%*** human written code!
+
+## Features
+
+* Easy to use.
+* Safe scripting engine.
+* Game suspending/resuming.
+* Client agnostic.
+* Keyboard layout agnostic.
+* Kill switch
+* And much more...
+
+## Documentation
+
+Documentation / building steps are available at https://openpack.gitlab.io/.
+
+## Community scripts
+
+At our discord server !
+
