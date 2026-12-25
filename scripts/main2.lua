@@ -13,4 +13,9 @@ function start()
     sleep(2000)
     moveMouseAbs(683, 384)
     print("moved")
+    print("freezing roblox")
+    freezeGame();
+    sleep(2000)
+    print("resuming roblox")
+    resumeGame();
 end
