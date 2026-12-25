@@ -4,6 +4,6 @@
 
 Yet another ROBLOX macroing utility.
 
-[Building](building/index.md) · [Getting started with scripting](getting-started.md) · [API reference](api.md)
+[Building](building/index.md) · [Getting started with scripting](scripting/getting-started.md) · [API reference](scripting/api.md)
 
 </div>

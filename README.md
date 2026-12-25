@@ -28,7 +28,7 @@ OP is ***100%*** human written code!
 
 ## Documentation
 
-Documentation / building steps are available at https://openpack.gitlab.io/.
+Documentation and Building steps are available at https://openpack.gitlab.io/.
 
 ## Community scripts
 
