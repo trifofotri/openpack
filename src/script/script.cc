@@ -51,15 +51,14 @@ static void l_ApplyShared(lua_State* L, Script* s) {
     lua_pop(L, 1); // pop shared
 }
 
-void Script::Run() {
+lua_State* Script::RunStart() {
     lua_State* L = luaL_newstate();
     
     OPApi::Register(L);
     if (luaL_dofile(L, this->path.c_str()) != LUA_OK) {
         spdlog::error("OPApi: Lua error: {}",lua_tostring(L, -1));
         lua_close(L);
-        this->running = false;
-        return;
+        return nullptr;
     }
 
     l_ApplyShared(L, this);
@@ -69,7 +68,17 @@ void Script::Run() {
         spdlog::error("OPApi: Script error: {}", lua_tostring(L, -1));
         lua_pop(L, 1);
     }
-    lua_close(L);
+    return L;
+}
 
-    this->running = false;
+void Script::RunFinish(lua_State *L) {
+    lua_getglobal(L, "finish");
+
+    if (!lua_isnil(L, -1) && lua_pcall(L, 0, 0, 0) != LUA_OK) {
+        spdlog::error("OPApi: Script error: {}", lua_tostring(L, -1));
+        lua_pop(L, 1);
+        return;
+    }
+
+    lua_close(L);
 }

@@ -24,6 +24,14 @@ bool allBindsAreHeld(std::vector<unsigned int>* binds) {
     return true;
 }
 
+bool allBindsAreNotHeld(std::vector<unsigned int>* binds) {
+    if (binds->empty()) return false;
+    for (auto& k : *binds) {
+        if (std::find(InputCommon::CurrentlyHeldKeys.begin(), InputCommon::CurrentlyHeldKeys.end(), k) != InputCommon::CurrentlyHeldKeys.end()) return false;
+    }
+    return true;
+}
+
 void InputCommon::MainLoop() {
     if (InputCommon::Initialize() < 0) {
         spdlog::critical("Couldn't initialize input backend. Exiting.");
@@ -83,7 +91,9 @@ void InputCommon::MainLoop() {
                 if (OPConfig::SetForegroundWindowToRoblox) OPRoblox::FocusRobloxWindow();
 #endif
                 std::thread([&s] {
-                    s->Run();
+                    lua_State* _L = s->RunStart();
+                    while (!allBindsAreNotHeld(&s->binds)); // wait for all keys to release
+                    s->RunFinish(_L);
                     s->running = false;
 #ifdef _WIN32
                     if (OPConfig::SetForegroundWindowBack) OPRoblox::FocusOriginalWindow();

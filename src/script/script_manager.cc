@@ -18,7 +18,7 @@ static void l_ParseShared(std::unique_ptr<Script>* s, lua_State *L) {
     lua_getglobal(L, "shared");
 
     if (!lua_istable(L, -1)) {
-        spdlog::error("OPApi: shared is not a table.");
+        //spdlog::error("OPApi: shared is not a table.");
         lua_pop(L, 1);
         return;
     }

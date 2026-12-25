@@ -4,6 +4,10 @@ metadata = {
     author = "3443e"
 }
 
+shared = {
+    ["sensitivity"] = types.string
+}
+
 function start()
     print(types.float)
     print(shared["sensitivity"])
@@ -13,4 +17,8 @@ function start()
     sleep(2000)
     print("holding key")
     holdKey("W")
+end
+
+function finish()
+    print("done lol")
 end

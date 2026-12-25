@@ -27,5 +27,6 @@ public:
     unsigned long long lastTriggerTime; // in ms
 
     std::unordered_map<std::string, SharedVariable> shared_variables; 
-    void Run();
+    lua_State* RunStart();
+    void RunFinish(lua_State* L);
 };
