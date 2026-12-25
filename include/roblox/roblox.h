@@ -28,7 +28,7 @@ namespace OPRoblox {
 #ifdef _WIN32
     const std::string RecommendedRobloxProcessName = "RobloxPlayerBeta.exe";
 #elif __linux__
-    const std::string RecommendedRobloxProcessName = "sober";
+    const std::string RecommendedRobloxProcessName = "Main";
 #else
     const std::string RecommendedRobloxProcessName;
 #endif
