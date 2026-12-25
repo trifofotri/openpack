@@ -1,5 +1,7 @@
 #include <config/config.h>
+#include <cstring>
 #include <script/script_manager.h>
+#include <roblox/roblox.h>
 #include <cstdio>
 
 #include <spdlog/spdlog.h>
@@ -53,7 +55,9 @@ void OPConfig::SaveToFile() {
     cJSON* settings = cJSON_AddObjectToObject(json, "Settings");
     cJSON_AddNumberToObject(settings, "GlobalScriptDebounceMS", OPConfig::GlobalScriptDebounceMS);
     cJSON_AddBoolToObject(settings, "MultiThreadedScripts", OPConfig::MultiThreadedScripts);
-    
+    cJSON_AddNumberToObject(settings, "AgnosticRobloxProcessType", OPConfig::AgnosticRobloxProcessType);
+    cJSON_AddStringToObject(settings, "AgnosticRobloxProcessName", OPConfig::AgnosticRobloxProcessName);
+
     cJSON* killswitch_binds = cJSON_AddArrayToObject(settings, "KillSwitchBinds");
     for (auto& k : OPConfig::KillSwitchBinds) {
         cJSON_AddItemToArray(killswitch_binds, cJSON_CreateNumber(k));
@@ -124,6 +128,13 @@ void OPConfig::LoadFromFile() {
     cJSON* multi_threaded_scripts = cJSON_GetObjectItemCaseSensitive(settings, "MultiThreadedScripts");
     OPConfig::MultiThreadedScripts = cJSON_IsBool(multi_threaded_scripts) ? multi_threaded_scripts->valueint : 0;
 
+    cJSON* agnostic_roblox_process_type = cJSON_GetObjectItemCaseSensitive(settings, "AgnosticRobloxProcessType");
+    OPConfig::AgnosticRobloxProcessType = cJSON_IsNumber(agnostic_roblox_process_type) ? (enum OPRoblox::AgnosticRobloxProcessType) agnostic_roblox_process_type->valueint : OPRoblox::AgnosticRobloxProcessType::ROBLOX_AGNOSTIC_PROCESS_NAME;
+
+    cJSON* agnostic_roblox_process_name = cJSON_GetObjectItemCaseSensitive(settings, "AgnosticRobloxProcessName");
+    const char* _agnostic_roblox_process_name_string = cJSON_IsString(agnostic_roblox_process_name) ? agnostic_roblox_process_name->valuestring : "";
+    std::snprintf(OPConfig::AgnosticRobloxProcessName, 64, "%s", _agnostic_roblox_process_name_string);
+    
     OPConfig::KillSwitchBinds.clear();
     cJSON* killswitch_binds = cJSON_GetObjectItemCaseSensitive(settings, "KillSwitchBinds");
     for (int i = 0; i < cJSON_GetArraySize(killswitch_binds); ++i) {

@@ -104,57 +104,61 @@ void CoilpackImGui::DrawFrame() {
 
             if (ImGui::BeginChild("##InstalledScripts")) {
                 for (auto& s : ScriptManager::LoadedScripts)  {
-                    unsigned long long i = std::find(ScriptManager::LoadedScripts.begin(), ScriptManager::LoadedScripts.end(), s) - ScriptManager::LoadedScripts.begin();
-                    if (ImGui::BeginChild(std::string("##Script" + std::to_string(i)).c_str(), ImVec2(0, 0), ImGuiChildFlags_Borders | ImGuiChildFlags_AutoResizeY)) {
-                        ImGui::TextWrapped("%s", s->name.c_str());
-                        ImGui::Separator();
-                        ImGui::TextWrapped("%s", s->description.c_str());
-                        ImGui::SameLine();
-                        const std::string authorText = "by " + s->author;
-                        float authorTextLabelWidth = ImGui::CalcTextSize(authorText.c_str()).x + ImGui::GetStyle().FramePadding.x * 2.0f;
-                        ImGui::SetCursorPosX(ImGui::GetCursorPosX() + ImGui::GetContentRegionAvail().x - authorTextLabelWidth);
-                        ImGui::TextDisabled("%s", authorText.c_str());
-                        ImGui::Separator();
-                        if (ImGui::Button("Bind")) {
-                            InputCommon::Bind(&s->binds);
-                        }
-                        ImGui::SameLine();
-                        if (ImGui::Button("Unbind")) {
-                            s->binds.clear();
-                        }
-                        ImGui::SameLine();
-                        
-                        if (InputCommon::Binding && &s->binds == InputCommon::currentlyBindingBinds) {
-                            ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.113f, 0.517f, 0.729f, 1.0f));
-                            ImGui::TextWrapped("Press any key to bind...");
-                            ImGui::PopStyleColor();
-                        } else {
-                            ImGui::TextWrapped("Current bind: %s", InputCommon::bindsToString(s->binds).c_str());
-                        }
-
-                        ImGui::SetNextItemWidth(120.0f);
-                        if (ImGui::InputInt("Debounce (ms)", &s->debounceTimeMS, 10, 100)) {
-                            s->debounceTimeMS = std::max(0, s->debounceTimeMS);
-                        }
-
-                        if (s->shared_variables.size() >= 1 && ImGui::TreeNode("Shared")) {
-                            for (auto& k : s->shared_variables) {
-                                h_ImGuiInputSharedVariables(k.first, k.second.type, k.second.value);
+                    if (ImGui::CollapsingHeader(s->name.c_str())) {
+                        unsigned long long i = std::find(ScriptManager::LoadedScripts.begin(), ScriptManager::LoadedScripts.end(), s) - ScriptManager::LoadedScripts.begin();
+                        if (ImGui::BeginChild(std::string("##Script" + std::to_string(i)).c_str(), ImVec2(0, 0), ImGuiChildFlags_Borders | ImGuiChildFlags_AutoResizeY)) {
+                            ImGui::TextWrapped("%s", s->name.c_str());
+                            ImGui::Separator();
+                            ImGui::TextWrapped("%s", s->description.c_str());
+                            //ImGui::SameLine();
+                            const std::string authorText = "by " + s->author;
+                            /*
+                            float authorTextLabelWidth = ImGui::CalcTextSize(authorText.c_str()).x + ImGui::GetStyle().FramePadding.x * 2.0f;
+                            ImGui::SetCursorPosX(ImGui::GetCursorPosX() + ImGui::GetContentRegionAvail().x - authorTextLabelWidth);
+                            */
+                            ImGui::TextDisabled("%s", authorText.c_str());
+                            ImGui::Separator();
+                            if (ImGui::Button("Bind")) {
+                                InputCommon::Bind(&s->binds);
                             }
-                            ImGui::TreePop();
-                        }
+                            ImGui::SameLine();
+                            if (ImGui::Button("Unbind")) {
+                                s->binds.clear();
+                            }
+                            ImGui::SameLine();
+                            
+                            if (InputCommon::Binding && &s->binds == InputCommon::currentlyBindingBinds) {
+                                ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.113f, 0.517f, 0.729f, 1.0f));
+                                ImGui::TextWrapped("Press any key to bind...");
+                                ImGui::PopStyleColor();
+                            } else {
+                                ImGui::TextWrapped("Current bind: %s", InputCommon::bindsToString(s->binds).c_str());
+                            }
 
-                        ImGui::Separator();
-                        if (ImGui::Button("Reload", ImVec2(80.0f, 20.0f))) {
-                            toReload = s.get();
+                            ImGui::SetNextItemWidth(120.0f);
+                            if (ImGui::InputInt("Debounce (ms)", &s->debounceTimeMS, 10, 100)) {
+                                s->debounceTimeMS = std::max(0, s->debounceTimeMS);
+                            }
+
+                            if (s->shared_variables.size() >= 1 && ImGui::TreeNode("Shared")) {
+                                for (auto& k : s->shared_variables) {
+                                    h_ImGuiInputSharedVariables(k.first, k.second.type, k.second.value);
+                                }
+                                ImGui::TreePop();
+                            }
+
+                            ImGui::Separator();
+                            if (ImGui::Button("Reload", ImVec2(80.0f, 20.0f))) {
+                                toReload = s.get();
+                            }
+                            ImGui::SameLine(94.0f);
+                            if (ImGui::Button("Uninstall", ImVec2(80.0f, 20.0f))) {
+                                toUninstall = s.get();
+                            }
+                            ImGui::SameLine();
                         }
-                        ImGui::SameLine(94.0f);
-                        if (ImGui::Button("Uninstall", ImVec2(80.0f, 20.0f))) {
-                            toUninstall = s.get();
-                        }
-                        ImGui::SameLine();
+                        ImGui::EndChild();
                     }
-                    ImGui::EndChild();
                 }
                 if (toUninstall) _UninstallScript();
                 if (toReload) _ReloadScript();
