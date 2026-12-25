@@ -1,6 +1,8 @@
 #pragma once
 
+#include <roblox/roblox.h>
 #include <vector>
+#include <mutex>
 
 namespace OPConfig {
     static const char* ConfigFilePath = "saved.json";
@@ -8,6 +10,11 @@ namespace OPConfig {
     extern bool MultiThreadedScripts;
     extern std::vector<unsigned int> KillSwitchBinds;
     extern int MonitorIndex;
+    
+    inline std::mutex AgnosticRobloxMutex;
+    extern char AgnosticRobloxProcessName[64];
+    extern std::vector<unsigned long long> AgnosticRobloxPIDs;
+    extern enum OPRoblox::AgnosticRobloxProcessType AgnosticRobloxProcessType;
 
     // linux only stuff
 #ifdef __linux__

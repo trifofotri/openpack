@@ -1,3 +1,4 @@
+#include "roblox/roblox.h"
 #include <interface/imgui.h>
 #include <interface/sdl.h>
 #include <script/script_manager.h>
@@ -10,10 +11,14 @@
 #include <imgui_internal.h>
 #include <nfd.h>
 
+#include <sstream>
 #include <algorithm>
 #include <string>
 #include <unordered_map>
 #include <vector>
+
+static const char* _robloxAgnosticProcessSettingsStringArray[] {"Process name", "PIDs"};
+static char _robloxAgnosticPIDsString[64];
 
 static Script* toUninstall = nullptr;
 static Script* toReload = nullptr;
@@ -252,6 +257,63 @@ void CoilpackImGui::DrawFrame() {
                 
             }
             
+            if (ImGui::CollapsingHeader("Roblox Settings")) {
+                if (ImGui::BeginChild("##RobloxSettingsProcess", ImVec2(0, 0), ImGuiChildFlags_Borders | ImGuiChildFlags_AutoResizeY | ImGuiChildFlags_AlwaysUseWindowPadding)) {
+                    ImGui::SeparatorText("Roblox process settings");
+
+                    ImGui::SetNextItemWidth(120.0f);
+                    int type = OPConfig::AgnosticRobloxProcessType;
+                    if (ImGui::Combo("Process find type", &type, _robloxAgnosticProcessSettingsStringArray, IM_ARRAYSIZE(_robloxAgnosticProcessSettingsStringArray))) {
+                        std::lock_guard<std::mutex> lock(OPConfig::AgnosticRobloxMutex);
+                        OPConfig::AgnosticRobloxProcessType = static_cast<OPRoblox::AgnosticRobloxProcessType>(type);
+                    }
+
+                    switch (OPConfig::AgnosticRobloxProcessType) {
+                        case OPRoblox::AgnosticRobloxProcessType::ROBLOX_AGNOSTIC_PROCESS_NAME: {
+                            char _name[64];
+                            memcpy(_name, OPConfig::AgnosticRobloxProcessName, sizeof(_name));
+                            if (ImGui::InputText("Process name", _name, sizeof(_name))) {
+                                std::lock_guard<std::mutex> lock(OPConfig::AgnosticRobloxMutex);
+                                memcpy(OPConfig::AgnosticRobloxProcessName, _name, sizeof(_name));
+                            }
+
+                            ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
+                            ImGui::TextWrapped("Recommended process name for your current platform: \"%s\".", OPRoblox::RecommendedRobloxProcessName.c_str());
+                            ImGui::PopStyleColor();
+                            break;
+                        }
+                        case OPRoblox::AgnosticRobloxProcessType::ROBLOX_AGNOSTIC_PIDS: {
+                            if (ImGui::InputText("PIDs", _robloxAgnosticPIDsString, sizeof(_robloxAgnosticPIDsString))) {
+                                std::vector<unsigned long long> parsed;
+                                std::stringstream stream(_robloxAgnosticPIDsString);
+                                std::string token;
+                                while (std::getline(stream, token, ',')) {
+                                    try {
+                                        parsed.push_back(std::stoull(token, nullptr, 16));
+                                    } catch (const std::exception&) {}
+                                }
+                                std::lock_guard<std::mutex> lock(OPConfig::AgnosticRobloxMutex);
+                                OPConfig::AgnosticRobloxPIDs = std::move(parsed);
+                            }
+
+                            ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
+                            ImGui::TextWrapped("Separate PIDs with commas! \",\"");
+                            ImGui::PopStyleColor();
+                            break;
+                        }
+                    }
+
+                    ImGui::Separator();
+                    ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
+                    ImGui::TextWrapped("Finding Roblox is required for certain scripts that use the freezing function.");
+                    ImGui::PopStyleColor();
+
+                    ImGui::Spacing();
+                }
+                ImGui::EndChild();
+                
+            }
+
             if (ImGui::CollapsingHeader("Openpack settings")) {
                 if (ImGui::BeginChild("##OPSettingsKillSwitch", ImVec2(0, 0), ImGuiChildFlags_Borders | ImGuiChildFlags_AutoResizeY | ImGuiChildFlags_AlwaysUseWindowPadding)) {
                     ImGui::SeparatorText("Kill switch");

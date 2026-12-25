@@ -1,5 +1,6 @@
 #include <chrono>
 #include <roblox/roblox.h>
+#include <config/config.h>
 #include <thread>
 #include <tlhelp32.h> // GetProcessIDsByName
 
@@ -39,12 +40,27 @@ static std::vector<DWORD> GetProcessIDsByName(const wchar_t* name) {
 
 void OPRoblox::UpdateClientPIDsLoop() {
     for (;;) {
-        std::vector<DWORD> newRobloxPIDs = GetProcessIDsByName(L"RobloxPlayerBeta.exe");
-        
+        OPRoblox::AgnosticRobloxProcessType type;
+        std::string name;
+        std::vector<DWORD> pids;
+        {
+            std::lock_guard<std::mutex> lock(OPConfig::AgnosticRobloxMutex);
+            type = OPConfig::AgnosticRobloxProcessType;
+            name = OPConfig::AgnosticRobloxProcessName;
+            pids.assign(OPConfig::AgnosticRobloxPIDs.begin(), OPConfig::AgnosticRobloxPIDs.end());
+        }
+
+        if (type == OPRoblox::ROBLOX_AGNOSTIC_PROCESS_NAME) {
+            wchar_t wide[64]{};
+            MultiByteToWideChar(CP_UTF8, 0, name.c_str(), -1, wide, 64);
+            pids = GetProcessIDsByName(wide);
+        }
+
         {
             std::lock_guard<std::mutex> lock(ClientPIDsMutex);
-            ClientPIDs = std::move(newRobloxPIDs);
+            ClientPIDs = std::move(pids);
         }
+
         std::this_thread::sleep_for(std::chrono::milliseconds(250));
     }
 }
@@ -91,4 +107,26 @@ void OPRoblox::FocusOriginalWindow() {
     HWND old = OldWindowHWND;
     OldWindowHWND = nullptr;
     FocusWindow(old);
+}
+
+void OPRoblox::FreezeGame() {
+    std::lock_guard<std::mutex> lock(OPConfig::AgnosticRobloxMutex);
+    if (OPConfig::AgnosticRobloxProcessType == OPRoblox::AgnosticRobloxProcessType::ROBLOX_AGNOSTIC_PROCESS_NAME) {
+        procctrl::suspend_processes_by_name(OPConfig::AgnosticRobloxProcessName);
+    } else if (OPConfig::AgnosticRobloxProcessType == OPRoblox::AgnosticRobloxProcessType::ROBLOX_AGNOSTIC_PIDS) {
+        for (auto& pid : OPConfig::AgnosticRobloxPIDs) {
+            procctrl::set_process_suspended(pid, true);
+        }
+    }
+}
+
+void OPRoblox::UnfreezeGame() {
+    std::lock_guard<std::mutex> lock(OPConfig::AgnosticRobloxMutex);
+    if (OPConfig::AgnosticRobloxProcessType == OPRoblox::AgnosticRobloxProcessType::ROBLOX_AGNOSTIC_PROCESS_NAME) {
+        procctrl::resume_processes_by_name(OPConfig::AgnosticRobloxProcessName);
+    } else if (OPConfig::AgnosticRobloxProcessType == OPRoblox::AgnosticRobloxProcessType::ROBLOX_AGNOSTIC_PIDS) {
+        for (auto& pid : OPConfig::AgnosticRobloxPIDs) {
+            procctrl::set_process_suspended(pid, false);
+        }
+    }
 }

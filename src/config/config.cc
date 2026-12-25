@@ -9,6 +9,9 @@ int OPConfig::GlobalScriptDebounceMS = 2000;
 bool OPConfig::MultiThreadedScripts = false;
 std::vector<unsigned int> OPConfig::KillSwitchBinds;
 int OPConfig::MonitorIndex = 0;
+char OPConfig::AgnosticRobloxProcessName[64];
+std::vector<unsigned long long> OPConfig::AgnosticRobloxPIDs;
+enum OPRoblox::AgnosticRobloxProcessType OPConfig::AgnosticRobloxProcessType;
 
 // linux only
 #ifdef __linux__
