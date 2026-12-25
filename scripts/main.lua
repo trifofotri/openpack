@@ -4,10 +4,6 @@ metadata = {
     author = "3443e"
 }
 
-shared = {
-    ["sensitivity"] = types.string
-}
-
 function start()
     print(types.float)
     print(shared["sensitivity"])

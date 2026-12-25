@@ -1,6 +1,6 @@
 # Getting started
 
-Scripts are written in Lua. A script has three parts: `metadata`, `shared` and `start()`.
+Scripts are written in Lua. A script has three parts: `metadata`, `shared` *(optional)* and `start()`.
 
 ## Example
 
@@ -22,7 +22,17 @@ function start()
     holdKey("W")
     sleep(2000)
     releaseKey("W")
+    print("released key")
+    print("shared variable value: " .. shared["sensitivity"])
 end
+```
+
+### Example output
+
+```
+hello before sleep
+holding key
+shared variable value: 0.28
 ```
 
 ## Metadata
