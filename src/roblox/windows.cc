@@ -3,6 +3,7 @@
 #include <config/config.h>
 #include <thread>
 #include <tlhelp32.h> // GetProcessIDsByName
+#include <procctrl.hpp>
 
 std::vector<DWORD> OPRoblox::ClientPIDs;
 std::mutex OPRoblox::ClientPIDsMutex;
