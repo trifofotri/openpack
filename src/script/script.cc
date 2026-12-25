@@ -8,6 +8,49 @@ extern "C" {
 #include <lauxlib.h>
 }
 
+static void l_ApplyShared(lua_State* L, Script* s) {
+    lua_getglobal(L, "shared");
+    if (!lua_istable(L, -1)) {
+        lua_pop(L, 1);
+        return;
+    }
+    int t = lua_gettop(L);
+
+    lua_pushnil(L);
+    while (lua_next(L, t) != 0) {
+        lua_pop(L, 1);
+
+        if (lua_type(L, -1) != LUA_TSTRING) continue;
+
+        auto it = s->shared_variables.find(lua_tostring(L, -1));
+        lua_pushvalue(L, -1); // copy of the key for rawset
+
+        if (it == s->shared_variables.end() || it->second.value == nullptr) {
+            lua_pushnil(L);
+        } else {
+            const void* v = it->second.value;
+            switch (it->second.type) {
+                case OPApi::TYPE_INT:
+                    lua_pushinteger(L, *static_cast<const int*>(v));
+                    break;
+                case OPApi::TYPE_FLOAT:
+                    lua_pushnumber(L, *static_cast<const float*>(v));
+                    break;
+                case OPApi::TYPE_STRING: {
+                    const char* str = static_cast<const char*>(v);
+                    lua_pushlstring(L, str, strnlen(str, OPApi::SHARED_VARIBALE_MAX_SIZE));
+                    break;
+                }
+                default:
+                    lua_pushnil(L);
+                    break;
+            }
+        }
+        lua_rawset(L, t); // shared[key] = value
+    }
+    lua_pop(L, 1); // pop shared
+}
+
 void Script::Run() {
     lua_State* L = luaL_newstate();
     
@@ -19,6 +62,8 @@ void Script::Run() {
         return;
     }
 
+    l_ApplyShared(L, this);
+    
     lua_getglobal(L, "start");
     if (lua_pcall(L, 0, 0, 0) != LUA_OK) {
         spdlog::error("OPApi: Script error: {}", lua_tostring(L, -1));

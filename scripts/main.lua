@@ -10,6 +10,7 @@ shared = {
 
 function start()
     print(types.float)
+    print(shared["sensitivity"])
     print("hello before sleep")
     sleep(2000)
     print("hello after sleep")
