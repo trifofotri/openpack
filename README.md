@@ -23,6 +23,7 @@ OP is ***100%*** human written code!
 * Keyboard layout agnostic.
 * Kill switch
 * Auto roblox tab
+* Multi-monitor support
 * And much more...
 
 ## Documentation

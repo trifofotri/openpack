@@ -1,14 +1,14 @@
 # Getting started
 
-Scripts are written in Lua. A script has three parts: `metadata`, `shared` *(optional)* and `start()`.
+Scripts are written in Lua. A script has three parts: `metadata`, `shared` *(optional)*, `start()` and `finish()` *(optional)*.
 
 ## Example
 
 ```lua
 metadata = {
-    name = "Air glide",
-    description = "Glide through the air",
-    author = "3443e"
+    name = "Walk",
+    description = "Holds W for 2 seconds",
+    author = "3443"
 }
 
 shared = {
@@ -25,6 +25,11 @@ function start()
     print("released key")
     print("shared variable value: " .. shared["sensitivity"])
 end
+
+function finish()
+    print("bounded keys unheld!")
+end
+
 ```
 
 ### Example output
@@ -33,6 +38,7 @@ end
 hello before sleep
 holding key
 shared variable value: 0.28
+bounded keys unheld!
 ```
 
 ## Metadata
@@ -74,6 +80,15 @@ end
 ```
 
 `start()` gets executed when the keybind set in openpack is pressed.
+
+## The finish function
+
+```lua
+function finish()
+    print("keys unheld")
+end
+```
+`finish()` gets executed after all of the bound keys for the script get released. 
 
 Release every key you hold inside your script. OP doesn't check for unreleased keys because it would cost performance.
 
