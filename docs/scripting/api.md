@@ -118,11 +118,12 @@ resumeGame()
 
 The global `types` table is used to declare [shared variables](#shared-variables).
 
-| Constant       | Meaning |
-| ---------------| --- |
-| `types.int`    | Whole number |
+| Constant       | Meaning        |
+| ---------------| -------------- |
+| `types.int`    | Whole number   |
 | `types.float`  | Decimal number |
-| `types.string` | Text |
+| `types.string` | Text           |
+| `types.bool`   | A boolean      |
 
 ## Shared variables
 

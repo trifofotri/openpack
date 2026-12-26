@@ -65,7 +65,7 @@ shared = {
 | `types.int`    | Whole number   |
 | `types.float`  | Decimal number |
 | `types.string` | Text           |
-
+| `types.bool`   | A boolean      |
 
 ## The start function
 
