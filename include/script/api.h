@@ -17,6 +17,6 @@ namespace OPApi {
     int freezeGame(lua_State* L);
     int resumeGame(lua_State* L);
     
-    enum globalType { TYPE_INT = 0, TYPE_FLOAT = 1, TYPE_STRING = 2 };
+    enum globalType { TYPE_INT = 0, TYPE_FLOAT = 1, TYPE_STRING = 2, TYPE_BOOLEAN = 3 };
     static const size_t SHARED_VARIBALE_MAX_SIZE = 64;
 }

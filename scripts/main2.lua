@@ -5,17 +5,13 @@ metadata = {
 }
 
 shared = {
-    ["sensitivity"] = types.string
+    ["camfix"] = types.bool
 }
 
 function start()
-    moveMouse(-10000, -10000)
-    sleep(2000)
-    moveMouseAbs(683, 384)
-    print("moved")
-    print("freezing roblox")
-    freezeGame();
-    sleep(2000)
-    print("resuming roblox")
-    resumeGame();
+    if (shared["camfix"]) then
+        print("camfix : yes")
+    else
+        print("camfix : no")
+    end    
 end

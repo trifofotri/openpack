@@ -148,7 +148,7 @@ void OPConfig::LoadFromFile() {
     cJSON* scripts = cJSON_GetObjectItemCaseSensitive(json, "Scripts");
     for (int i = 0; i < cJSON_GetArraySize(scripts); ++i) {
         cJSON* s = cJSON_GetArrayItem(scripts, i);
-        ScriptManager::InstallScript(s->string);
+        if (ScriptManager::InstallScript(s->string) < 0) continue;
         ScriptManager::LoadedScripts[ScriptManager::LoadedScripts.size() - 1]->binds.clear(); // for when you manually load
 
         cJSON* binds = cJSON_GetObjectItemCaseSensitive(s, "Binds");

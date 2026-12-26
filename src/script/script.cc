@@ -41,6 +41,10 @@ static void l_ApplyShared(lua_State* L, Script* s) {
                     lua_pushlstring(L, str, strnlen(str, OPApi::SHARED_VARIBALE_MAX_SIZE));
                     break;
                 }
+                case OPApi::TYPE_BOOLEAN: {
+                    lua_pushboolean(L, *(bool*) v);
+                    break;
+                }
                 default:
                     lua_pushnil(L);
                     break;

@@ -95,5 +95,8 @@ void OPApi::Register(lua_State* L) {
     lua_pushinteger(L, TYPE_STRING);
     lua_setfield(L, -2, "string");
 
+    lua_pushinteger(L, TYPE_BOOLEAN);
+    lua_setfield(L, -2, "bool");
+    
     lua_setglobal(L, "types");
 }

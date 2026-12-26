@@ -40,7 +40,12 @@ static void h_ImGuiInputSharedVariables(const std::string& n, int t, void* v) {
             ImGui::SetNextItemWidth(120.0f);
             ImGui::InputText(n.c_str(), (char *) v, OPApi::SHARED_VARIBALE_MAX_SIZE);
             break;
-        } 
+        }
+        case OPApi::TYPE_BOOLEAN: {
+            ImGui::SetNextItemWidth(120.0f);
+            ImGui::Checkbox(n.c_str(), (bool *) v);
+            break;
+        }
     }
 }
 
@@ -185,6 +190,9 @@ void CoilpackImGui::DrawFrame() {
                     case OPApi::TYPE_INT:
                         var_label += " : int";
                         break;
+                    case OPApi::TYPE_BOOLEAN:
+                        var_label += " : bool";
+                        break;
                 }
                 
                 for (auto& v : it->second.values) {
@@ -213,6 +221,9 @@ void CoilpackImGui::DrawFrame() {
                                     break;
                                 case OPApi::TYPE_STRING:
                                     memcpy(v, src, OPApi::SHARED_VARIBALE_MAX_SIZE);
+                                    break;
+                                case OPApi::TYPE_BOOLEAN:
+                                    *(bool*)v = *(bool*)src;
                                     break;
                             }
                         }
