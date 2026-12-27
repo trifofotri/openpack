@@ -1,3 +1,4 @@
+#include "input/linux.h"
 #include <input/common.h>
 #include <script/script_manager.h>
 #include <roblox/roblox.h>
@@ -267,6 +268,18 @@ void InputCommon::InputSequence(const std::string &seq, int hold, int delay) {
         InputCommon::HoldKey(std::string(1, c));
         std::this_thread::sleep_for(std::chrono::milliseconds(hold));
         InputCommon::ReleaseKey(std::string(1, c));
+        std::this_thread::sleep_for(std::chrono::milliseconds(delay));
+    }
+}
+
+void InputCommon::Type(const std::string &str, int hold, int delay) {
+    for (char c : str) {
+        uint32_t result = InputCommon::XKBConvertKey(InputCommon::KeyList[std::string(1, c)].kLinux);
+        if (result == 0) result = InputCommon::KeyList[std::string(1, c)].kLinux;
+
+        InputCommon::HoldKey(kToString(result));
+        std::this_thread::sleep_for(std::chrono::milliseconds(hold));
+        InputCommon::ReleaseKey(kToString(result));
         std::this_thread::sleep_for(std::chrono::milliseconds(delay));
     }
 }

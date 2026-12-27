@@ -62,6 +62,14 @@ int OPApi::inputSequence(lua_State *L) {
     return 0;
 }
 
+int OPApi::type(lua_State* L) {
+    const char* string = lua_tostring(L, 1);
+    int holdDuration = lua_tointeger(L, 2);
+    int delay = lua_tointeger(L, 3);
+    InputCommon::Type(string, holdDuration, delay);
+    return 0;
+}
+
 void l_pushtablestring(lua_State* L , char* key , char* value) {
     lua_pushstring(L, key);
     lua_pushstring(L, value);
@@ -95,6 +103,9 @@ void OPApi::Register(lua_State* L) {
 
     lua_pushcfunction(L, OPApi::inputSequence);
     lua_setglobal(L, "inputSequence");
+
+    lua_pushcfunction(L, OPApi::type);
+    lua_setglobal(L, "type");
 
     lua_newtable(L);
     lua_pushinteger(L, TYPE_INT);

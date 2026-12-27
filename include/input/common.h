@@ -48,4 +48,5 @@ namespace InputCommon {
     void MoveMouse(int rx, int ry);
     void MoveMouseAbs(int ax, int ay);
     void InputSequence(const std::string& seq, int hold, int delay);
+    void Type(const std::string& str, int hold, int delay);
 }
