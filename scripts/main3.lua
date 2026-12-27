@@ -9,7 +9,5 @@ shared = {
 }
 
 function start()
-    print("hello2 before sleep")
-    sleep(2000)
-    print("hello2 after sleep")
+    inputSequence("/E DANCE2", 1, 16)
 end

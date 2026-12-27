@@ -1,4 +1,5 @@
 #include <input/common.h>
+#include <input/linux.h>
 #include <interface/sdl.h>
 
 #include <spdlog/spdlog.h>
@@ -105,6 +106,10 @@ int InputCommon::Initialize() {
 
     ioctl(uinput_fd, UI_DEV_SETUP, &usetup);
     ioctl(uinput_fd, UI_DEV_CREATE);
+    
+    // set up libxkbcommon
+    int _xkbires = InputCommon::InitializeXKB();
+    if (_xkbires < 0) return _xkbires;
     
     return 0;
 }

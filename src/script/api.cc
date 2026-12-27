@@ -54,6 +54,14 @@ int OPApi::resumeGame(lua_State *L) {
     return 0;
 }
 
+int OPApi::inputSequence(lua_State *L) {
+    const char* seq = lua_tostring(L, 1);
+    int holdDuration = lua_tointeger(L, 2);
+    int delay = lua_tointeger(L, 3);
+    InputCommon::InputSequence(seq, holdDuration, delay);
+    return 0;
+}
+
 void l_pushtablestring(lua_State* L , char* key , char* value) {
     lua_pushstring(L, key);
     lua_pushstring(L, value);
@@ -85,6 +93,9 @@ void OPApi::Register(lua_State* L) {
     lua_pushcfunction(L, OPApi::resumeGame);
     lua_setglobal(L, "resumeGame");
 
+    lua_pushcfunction(L, OPApi::inputSequence);
+    lua_setglobal(L, "inputSequence");
+
     lua_newtable(L);
     lua_pushinteger(L, TYPE_INT);
     lua_setfield(L, -2, "int");
@@ -97,6 +108,6 @@ void OPApi::Register(lua_State* L) {
 
     lua_pushinteger(L, TYPE_BOOLEAN);
     lua_setfield(L, -2, "bool");
-    
+
     lua_setglobal(L, "types");
 }

@@ -8,6 +8,7 @@
 #include <algorithm>
 #include <chrono>
 #include <iterator>
+#include <thread>
 
 std::vector<InputCommon::KeyEventObject> InputCommon::PendingEvents;
 std::atomic<bool> InputCommon::Looping;
@@ -259,4 +260,13 @@ const std::string InputCommon::bindsToString(std::vector<unsigned int> binds) {
         }
     }
     return s;
+}
+
+void InputCommon::InputSequence(const std::string &seq, int hold, int delay) {
+    for (char c : seq) {
+        InputCommon::HoldKey(std::string(1, c));
+        std::this_thread::sleep_for(std::chrono::milliseconds(hold));
+        InputCommon::ReleaseKey(std::string(1, c));
+        std::this_thread::sleep_for(std::chrono::milliseconds(delay));
+    }
 }

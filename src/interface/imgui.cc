@@ -1,4 +1,3 @@
-#include "roblox/roblox.h"
 #include <interface/imgui.h>
 #include <interface/sdl.h>
 #include <script/script_manager.h>
@@ -17,9 +16,16 @@
 #include <unordered_map>
 #include <vector>
 
+#ifdef __linux__
+#include <input/linux.h>
+#endif
+
 static const char* _robloxAgnosticProcessSettingsStringArray[] {"Process name", "PIDs"};
 static char _robloxAgnosticPIDsString[64];
 
+#ifdef __linux__
+static bool _pickingKeyboardLayout;
+#endif
 static Script* toUninstall = nullptr;
 static Script* toReload = nullptr;
 static nfdchar_t *outPath = NULL;
@@ -81,6 +87,27 @@ static void _ReloadScript() {
 void CoilpackImGui::Initialize() {}
 
 void CoilpackImGui::DrawFrame() {
+#ifdef __linux__
+    if (_pickingKeyboardLayout) {
+        if (ImGui::BeginChild("##KeyboardLayoutSelectionScreen")) {
+            for (auto& L : InputCommon::XKBLayouts) {
+                std::string _childName = "##" + L->name + L->brief + L->desc + L->variant; 
+                if (ImGui::BeginChild(_childName.c_str(), ImVec2(0, 0), ImGuiChildFlags_Borders | ImGuiChildFlags_AutoResizeY | ImGuiChildFlags_AlwaysUseWindowPadding)) {
+                    ImGui::SeparatorText(L->desc.c_str());
+                    ImGui::TextWrapped("%s | %s | %s", L->name.c_str(), L->brief.c_str(), L->variant.c_str());
+                    ImGui::SameLine();
+                    if (ImGui::Button("Select")) {
+                        InputCommon::SelectKeyboardLayoutFromXKBLayout(L);
+                        _pickingKeyboardLayout = false;
+                    }
+                }
+                ImGui::EndChild();
+            }
+        }
+        ImGui::EndChild();
+        return;
+    }
+#endif
     if (ImGui::BeginTabBar("Main tab bar")) {
         if (ImGui::BeginTabItem("Main")) {
             ImGui::Text("openpack");
@@ -392,6 +419,21 @@ void CoilpackImGui::DrawFrame() {
                     ImGui::TextWrapped("Prevents scripts from triggering other macros or themselves.");
                     ImGui::TextColored(ImVec4(0.196, 0.450, 0.611, 1), "Linux only!");
                     ImGui::PopStyleColor();
+                }
+                ImGui::EndChild();
+
+                if (ImGui::BeginChild("##OPSettingsKeyboardLayout", ImVec2(0, 0), ImGuiChildFlags_Borders | ImGuiChildFlags_AutoResizeY | ImGuiChildFlags_AlwaysUseWindowPadding)) {
+                    ImGui::SeparatorText("Keyboard layout");
+
+                    if (ImGui::Button("Pick layout")) _pickingKeyboardLayout = true;
+
+                    ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
+                    ImGui::TextWrapped("Certain scripts might want to type certain texts or whatever without worrying about what keyboard layout you're using, please choose your layout here so those keys can convert safely.");
+                    ImGui::PopStyleColor();
+                    ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.353, 0, 1, 1));
+                    ImGui::TextWrapped("Current layout: %s %s %s %s", InputCommon::CurrentXKBLayout->name.c_str(), InputCommon::CurrentXKBLayout->variant.c_str(), InputCommon::CurrentXKBLayout->brief.c_str(), InputCommon::CurrentXKBLayout->desc.c_str());
+                    ImGui::PopStyleColor();
+                    ImGui::TextColored(ImVec4(0.196, 0.450, 0.611, 1), "Linux only!");
                 }
                 ImGui::EndChild();
 #endif

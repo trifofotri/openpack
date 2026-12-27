@@ -9,6 +9,8 @@ if(LINUX)
 
     find_package(PkgConfig REQUIRED) 
     pkg_check_modules(GTK REQUIRED IMPORTED_TARGET gtk+-3.0) # needed for native file dialog
+    pkg_check_modules(XKBCommon REQUIRED IMPORTED_TARGET xkbcommon)
+    pkg_check_modules(XKBRegistry REQUIRED IMPORTED_TARGET xkbregistry)
 endif()
 
 add_subdirectory(vendor/spdlog)
@@ -60,5 +62,5 @@ endif()
 
 include_directories(openpack include/ vendor/spdlog/include vendor/imgui vendor/lua-5.5.1/src vendor/nfd/src/include vendor/cJSON vendor/procctrl)
 target_link_libraries(openpack PRIVATE
-    spdlog::spdlog SDL2::SDL2 imgui lua::lib nfd cJSON
+    spdlog::spdlog SDL2::SDL2 imgui lua::lib nfd cJSON PkgConfig::XKBCommon PkgConfig::XKBRegistry
 )
