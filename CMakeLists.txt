@@ -53,7 +53,7 @@ add_executable(openpack
 
 if(LINUX)
     target_sources(openpack PRIVATE src/input/linux.cc src/roblox/linux.cc)
-    target_link_libraries(openpack PRIVATE Libinput::Libinput udevn PkgConfig::XKBCommon PkgConfig::XKBRegistry)
+    target_link_libraries(openpack PRIVATE Libinput::Libinput udev PkgConfig::XKBCommon PkgConfig::XKBRegistry)
 elseif(WIN32)
     target_compile_definitions(openpack PRIVATE NOMINMAX)
     target_sources(openpack PRIVATE src/input/windows.cc src/roblox/windows.cc res/app.rc)
