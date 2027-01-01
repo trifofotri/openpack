@@ -18,6 +18,7 @@ enum OPRoblox::AgnosticRobloxProcessType OPConfig::AgnosticRobloxProcessType;
 // linux only
 #ifdef __linux__
     bool OPConfig::PreventRecursion = false;
+    int OPConfig::ClipboardMethod = 0;
 #endif
 
 // stuff that's windows-only

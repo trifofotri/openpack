@@ -36,6 +36,7 @@ bool allBindsAreNotHeld(std::vector<unsigned int>* binds) {
 
 void InputCommon::MainLoop() {
     if (InputCommon::Initialize() < 0) {
+        spdlog::info("Try adding yourself to the input group then logging out and back in with: sudo usermod -aG input $USER");
         spdlog::critical("Couldn't initialize input backend. Exiting.");
         std::exit(-1);
     }
@@ -272,6 +273,7 @@ void InputCommon::InputSequence(const std::string &seq, int hold, int delay) {
     }
 }
 
+// bad
 void InputCommon::Type(const std::string &str, int hold, int delay) {
     for (char c : str) {
 #ifdef __linux__

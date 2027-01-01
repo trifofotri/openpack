@@ -2,6 +2,7 @@
 #include <script/api.h>
 #include <roblox/roblox.h>
 #include <input/common.h>
+#include <misc/clipboard.h>
 
 #include <spdlog/spdlog.h>
 #include <thread>
@@ -63,6 +64,7 @@ int OPApi::inputSequence(lua_State *L) {
     return 0;
 }
 
+// bad
 int OPApi::type(lua_State* L) {
     const char* string = lua_tostring(L, 1);
     int holdDuration = lua_tointeger(L, 2);
@@ -73,7 +75,7 @@ int OPApi::type(lua_State* L) {
 
 int OPApi::setClipboard(lua_State* L) {
     const char* string = lua_tostring(L, 1);
-    SDL_SetClipboardText(string);
+    OPClipboard::SetClipboard(string);
     return 0;
 }
 

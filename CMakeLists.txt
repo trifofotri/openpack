@@ -49,6 +49,7 @@ add_executable(openpack
     src/config/config.cc
     src/script/script.cc
     src/roblox/roblox.cc
+    src/misc/clipboard.cc
 )
 
 if(LINUX)

@@ -19,6 +19,7 @@ namespace OPConfig {
     // linux only stuff
 #ifdef __linux__
     extern bool PreventRecursion;
+    extern int ClipboardMethod;
 #endif
 
     // stuff that's windows-only

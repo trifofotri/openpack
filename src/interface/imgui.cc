@@ -24,8 +24,10 @@ static const char* _robloxAgnosticProcessSettingsStringArray[] {"Process name", 
 static char _robloxAgnosticPIDsString[64];
 
 #ifdef __linux__
-static bool _pickingKeyboardLayout;
+//static bool _pickingKeyboardLayout;
+static const char* _linuxClipboardMethodsStringArray[] {"SDL", "wl-clipboard", "xclip"};
 #endif
+
 static Script* toUninstall = nullptr;
 static Script* toReload = nullptr;
 static nfdchar_t *outPath = NULL;
@@ -87,6 +89,7 @@ static void _ReloadScript() {
 void CoilpackImGui::Initialize() {}
 
 void CoilpackImGui::DrawFrame() {
+    /*
 #ifdef __linux__
     if (_pickingKeyboardLayout) {
         if (ImGui::BeginChild("##KeyboardLayoutSelectionScreen")) {
@@ -108,6 +111,7 @@ void CoilpackImGui::DrawFrame() {
         return;
     }
 #endif
+    */
     if (ImGui::BeginTabBar("Main tab bar")) {
         if (ImGui::BeginTabItem("Main")) {
             ImGui::Text("openpack");
@@ -422,6 +426,7 @@ void CoilpackImGui::DrawFrame() {
                 }
                 ImGui::EndChild();
 
+                /*
                 if (ImGui::BeginChild("##OPSettingsKeyboardLayout", ImVec2(0, 0), ImGuiChildFlags_Borders | ImGuiChildFlags_AutoResizeY | ImGuiChildFlags_AlwaysUseWindowPadding)) {
                     ImGui::SeparatorText("Keyboard layout");
 
@@ -434,6 +439,22 @@ void CoilpackImGui::DrawFrame() {
                     ImGui::TextWrapped("Current layout: %s %s %s %s", InputCommon::CurrentXKBLayout->name.c_str(), InputCommon::CurrentXKBLayout->variant.c_str(), InputCommon::CurrentXKBLayout->brief.c_str(), InputCommon::CurrentXKBLayout->desc.c_str());
                     ImGui::PopStyleColor();
                     ImGui::TextColored(ImVec4(0.196, 0.450, 0.611, 1), "Linux only!");
+                }
+                ImGui::EndChild();
+                */
+
+                if (ImGui::BeginChild("##OPSettingsClipboard", ImVec2(0, 0), ImGuiChildFlags_Borders | ImGuiChildFlags_AutoResizeY | ImGuiChildFlags_AlwaysUseWindowPadding)) {
+                    ImGui::SeparatorText("Clipboard");
+                    ImGui::SetNextItemWidth(120.0f);
+
+                    if (ImGui::Combo("Clipboard method", &OPConfig::ClipboardMethod, _linuxClipboardMethodsStringArray, IM_ARRAYSIZE(_linuxClipboardMethodsStringArray))) {
+
+                    }
+
+                    ImGui::PushStyleColor(ImGuiCol_Text, ImGui::GetStyleColorVec4(ImGuiCol_TextDisabled));
+                    ImGui::TextWrapped("You NEED these tools installed if you are going to use them. \"SDL\" is recommended for most people but if that doesn't work pick \"wl-clipboard\" if you're on wayland and \"xclip\" if you're on X11.");
+                    ImGui::TextColored(ImVec4(0.196, 0.450, 0.611, 1), "Linux only!");
+                    ImGui::PopStyleColor();
                 }
                 ImGui::EndChild();
 #endif
