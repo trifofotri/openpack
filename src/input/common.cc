@@ -274,9 +274,12 @@ void InputCommon::InputSequence(const std::string &seq, int hold, int delay) {
 
 void InputCommon::Type(const std::string &str, int hold, int delay) {
     for (char c : str) {
+#ifdef __linux__
         uint32_t result = InputCommon::XKBConvertKey(InputCommon::KeyList[std::string(1, c)].kLinux);
         if (result == 0) result = InputCommon::KeyList[std::string(1, c)].kLinux;
-
+#elif _WIN32
+        uint32_t result = InputCommon::KeyList[std::string(1, c)].kWindowsScan;
+#endif
         InputCommon::HoldKey(kToString(result));
         std::this_thread::sleep_for(std::chrono::milliseconds(hold));
         InputCommon::ReleaseKey(kToString(result));
