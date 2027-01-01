@@ -1,3 +1,4 @@
+#include <SDL_clipboard.h>
 #include <script/api.h>
 #include <roblox/roblox.h>
 #include <input/common.h>
@@ -70,6 +71,12 @@ int OPApi::type(lua_State* L) {
     return 0;
 }
 
+int OPApi::setClipboard(lua_State* L) {
+    const char* string = lua_tostring(L, 1);
+    SDL_SetClipboardText(string);
+    return 0;
+}
+
 void l_pushtablestring(lua_State* L , char* key , char* value) {
     lua_pushstring(L, key);
     lua_pushstring(L, value);
@@ -106,6 +113,9 @@ void OPApi::Register(lua_State* L) {
 
     lua_pushcfunction(L, OPApi::type);
     lua_setglobal(L, "type");
+
+    lua_pushcfunction(L, OPApi::setClipboard);
+    lua_setglobal(L, "setClipboard");
 
     lua_newtable(L);
     lua_pushinteger(L, TYPE_INT);

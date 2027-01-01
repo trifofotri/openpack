@@ -110,7 +110,6 @@ int InputCommon::Initialize() {
     // set up libxkbcommon
     int _xkbires = InputCommon::InitializeXKB();
     if (_xkbires < 0) return _xkbires;
-    
     return 0;
 }
 

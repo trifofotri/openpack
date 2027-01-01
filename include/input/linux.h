@@ -101,7 +101,6 @@ namespace InputCommon {
         rxkb_layout* _L = find_rxkb_layout(RXKBContext, CurrentXKBKeymap, 0);
         if (!_L) return -4;
         CurrentXKBLayout = _rxkbToXKBLayout(_L);
-
         return 0;
     }
 

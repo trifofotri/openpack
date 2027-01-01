@@ -12,4 +12,5 @@ function start()
     inputSequence("/E DANCE2", 1, 16)
     sleep(2000)
     type("/E DANCE2", 1, 16)
+    setClipboard("/e dance2")
 end
