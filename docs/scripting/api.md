@@ -114,6 +114,16 @@ resumeGame()
 
 > **Note:** PLEASE Always call `resumeGame()` after `freezeGame()`.
 
+## Clipboard
+
+### `setClipboard(string)`
+
+Self-explanatory.
+
+| Parameter      | Type    | Description |
+| -------------- | ------- | -------------------------------------------------- |
+| `string`       | string  | The string you want to set the user's clipboard to |
+
 ## Types
 
 The global `types` table is used to declare [shared variables](#shared-variables).
