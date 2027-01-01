@@ -6,6 +6,7 @@
 extern "C" {
 #include <lua.h>
 #include <lauxlib.h>
+#include <lualib.h>
 }
 
 static void l_ApplyShared(lua_State* L, Script* s) {
@@ -57,6 +58,9 @@ static void l_ApplyShared(lua_State* L, Script* s) {
 
 lua_State* Script::RunStart() {
     lua_State* L = luaL_newstate();
+    
+    luaL_requiref(L, LUA_MATHLIBNAME, luaopen_math, 1);
+    lua_pop(L, 1); 
     
     OPApi::Register(L);
     if (luaL_dofile(L, this->path.c_str()) != LUA_OK) {
