@@ -124,6 +124,11 @@ Self-explanatory.
 | -------------- | ------- | -------------------------------------------------- |
 | `string`       | string  | The string you want to set the user's clipboard to |
 
+
+### `pasteClipboard()`
+
+Self-explanatory. Presses LCtrl+V.
+
 ## Types
 
 The global `types` table is used to declare [shared variables](#shared-variables).
