@@ -1,7 +1,6 @@
 #include <misc/clipboard.h>
 #include <config/config.h>
 #include <input/common.h>
-#include <openpack.h>
 
 #ifdef __linux__
 #include <unistd.h>

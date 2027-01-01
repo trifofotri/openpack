@@ -12,11 +12,9 @@
 
 bool OP::globalDebounce = false;
 unsigned long long OP::globalLastTriggerTime = 0;
-char** OP::envp = nullptr;
 
-int main(int argc, char** argv, char** envp) {
+int main(int argc, char** argv) {
     spdlog::info("OP: Welcome to openpack!");
-    OP::envp = envp;
     OPConfig::LoadFromFile();
 
     int _sdlires = SDLBackend::Initialize(); // sdl backend gets initialized before input main loop because linux
