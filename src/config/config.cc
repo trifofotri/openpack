@@ -102,7 +102,7 @@ void OPConfig::SaveToFile() {
 void OPConfig::LoadFromFile() {
     std::FILE *fp = std::fopen(OPConfig::ConfigFilePath, "r");
     if (fp == NULL) {
-        spdlog::error("OPConfig: Unable to open config file.\n");
+        spdlog::error("OPConfig: Unable to open config file. It's probably first time running openpack.\n");
         return;
     }
 
