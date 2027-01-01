@@ -1,9 +1,9 @@
-#include <SDL_clipboard.h>
 #include <script/api.h>
 #include <roblox/roblox.h>
 #include <input/common.h>
 #include <misc/clipboard.h>
 
+#include <SDL_clipboard.h>
 #include <spdlog/spdlog.h>
 #include <thread>
 #include <chrono>
@@ -79,6 +79,11 @@ int OPApi::setClipboard(lua_State* L) {
     return 0;
 }
 
+int OPApi::pasteClipboard(lua_State* L) {
+    OPClipboard::PasteClipboard();
+    return 0;
+}
+
 void l_pushtablestring(lua_State* L , char* key , char* value) {
     lua_pushstring(L, key);
     lua_pushstring(L, value);
@@ -118,6 +123,9 @@ void OPApi::Register(lua_State* L) {
 
     lua_pushcfunction(L, OPApi::setClipboard);
     lua_setglobal(L, "setClipboard");
+
+    lua_pushcfunction(L, OPApi::pasteClipboard);
+    lua_setglobal(L, "pasteClipboard");
 
     lua_newtable(L);
     lua_pushinteger(L, TYPE_INT);

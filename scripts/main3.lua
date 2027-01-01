@@ -10,4 +10,5 @@ shared = {
 
 function start()
     setClipboard("test 222")
+    pasteClipboard()
 end

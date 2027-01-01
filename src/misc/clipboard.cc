@@ -1,5 +1,6 @@
 #include <misc/clipboard.h>
 #include <config/config.h>
+#include <input/common.h>
 #include <openpack.h>
 
 #ifdef __linux__
@@ -38,4 +39,11 @@ void OPClipboard::SetClipboard(const char *str) {
 #elif _WIN32
     SDL_SetClipboardText(str);
 #endif
+}
+
+void OPClipboard::PasteClipboard() {
+    InputCommon::HoldKey("LCtrl");
+    InputCommon::HoldKey("V");
+    InputCommon::ReleaseKey("LCtrl");
+    InputCommon::ReleaseKey("V");
 }
