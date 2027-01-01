@@ -30,6 +30,7 @@ enum OPRoblox::AgnosticRobloxProcessType OPConfig::AgnosticRobloxProcessType;
 static void SavePlatformDependent(cJSON* j) {
 #ifdef __linux__
     cJSON_AddBoolToObject(j, "PreventRecursion", OPConfig::PreventRecursion);
+    cJSON_AddNumberToObject(j, "ClipboardMethod", OPConfig::ClipboardMethod);
 #elif _WIN32
     cJSON_AddBoolToObject(j, "SetForegroundWindowToRoblox", OPConfig::SetForegroundWindowToRoblox);
     cJSON_AddBoolToObject(j, "SetForegroundWindowBack", OPConfig::SetForegroundWindowBack);
@@ -40,6 +41,9 @@ static void LoadPlatformDependent(cJSON* j) {
 #ifdef __linux__
     cJSON* prevent_recursion = cJSON_GetObjectItemCaseSensitive(j, "PreventRecursion");
     OPConfig::PreventRecursion = cJSON_IsBool(prevent_recursion) ? prevent_recursion->valueint : 0;
+
+    cJSON* set_foreground_window_back = cJSON_GetObjectItemCaseSensitive(j, "ClipboardMethod");
+    OPConfig::ClipboardMethod = cJSON_IsNumber(set_foreground_window_back) ? set_foreground_window_back->valueint : 0;
 #elif _WIN32
     cJSON* set_foreground_window_to_roblox = cJSON_GetObjectItemCaseSensitive(j, "SetForegroundWindowToRoblox");
     OPConfig::SetForegroundWindowToRoblox = cJSON_IsBool(set_foreground_window_to_roblox) ? set_foreground_window_to_roblox->valueint : 0;
