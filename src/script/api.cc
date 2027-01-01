@@ -111,8 +111,8 @@ void OPApi::Register(lua_State* L) {
     lua_pushcfunction(L, OPApi::inputSequence);
     lua_setglobal(L, "inputSequence");
 
-    lua_pushcfunction(L, OPApi::type);
-    lua_setglobal(L, "type");
+    //lua_pushcfunction(L, OPApi::type);
+    //lua_setglobal(L, "type");
 
     lua_pushcfunction(L, OPApi::setClipboard);
     lua_setglobal(L, "setClipboard");
